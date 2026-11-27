@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMICS 1 — Révision Interactive & Flashcards (Master 1 Biologie Santé)</title>
+
+  <!-- Google Fonts : Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            midnight: {
+              950: '#070b14',
+              900: '#0c1222',
+              850: '#111a2e',
+              800: '#16213a',
+              700: '#1e2d4d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Styles spécifiques pour le retournement 3D fluide et le rendu scientifique -->
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Conteneur 3D adaptatif sans coupure verticale (grille superposée) */
+    .flashcard-scene {
+      perspective: 1400px;
+    }
+
+    .flashcard-inner {
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Animation douce des toasts et apparitions */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Personnalisation subtile des scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.45);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-midnight-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-indigo-500/30">
+
+  <!-- ================= EN-TÊTE & NAVIGATION PRINCIPALE ================= -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-midnight-900/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo & Titre -->
+        <button id="btn-home-logo" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0 group-hover:scale-105 transition-transform">
+            <!-- Icône ADN SVG -->
+            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 4c0 4 10 4 10 8s-10 4-10 8M17 4c0 4-10 4-10 8s10 4 10 8M9 6h6M8 12h8M9 18h6" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              OMICS 1 <span class="hidden sm:inline font-medium text-indigo-600 dark:text-indigo-400">• Master 1 Biologie Santé</span>
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              Génétique Humaine, Protéomique/Métabolomique &amp; Technologies Omiques
+            </p>
+          </div>
+        </button>
+
+        <!-- Actions rapides droite (Navigation desktop + Thème) -->
+        <div class="flex items-center gap-2">
+          <!-- Onglets Desktop -->
+          <nav class="hidden md:flex items-center bg-slate-100 dark:bg-midnight-850 p-1 rounded-xl border border-slate-200 dark:border-slate-800" aria-label="Navigation principale">
+            <button data-nav="dashboard" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
+              Dossiers &amp; Maîtrise
+            </button>
+            <button data-nav="study" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+              Session d'étude
+              <span id="nav-active-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </button>
+            <button data-nav="planning" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+              Planning 10 jours &amp; Stats
+            </button>
+          </nav>
+
+          <!-- Bouton Bascule Thème Clair/Sombre -->
+          <button id="btn-theme-toggle" type="button" title="Changer le thème clair/sombre" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-midnight-850 dark:hover:bg-midnight-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Mobile -->
+      <nav class="flex md:hidden pb-3 gap-1.5" aria-label="Navigation mobile">
+        <button data-nav="dashboard" class="nav-tab flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all">Dossiers</button>
+        <button data-nav="study" class="nav-tab flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5">
+          Session
+          <span id="nav-active-dot-mobile" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </button>
+        <button data-nav="planning" class="nav-tab flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all">Planning &amp; Stats</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= CONTENU PRINCIPAL ================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20">
+
+    <!-- ===== VUE 1 : DOSSIERS & MAÎTRISE ===== -->
+    <section id="view-dashboard" class="space-y-6 animate-fade-up">
+      <!-- Carte Synthèse Globale -->
+      <div class="rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <!-- Gauche : Badge global + progression -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 flex-1">
+            <div id="global-grade-badge" class="w-20 h-20 rounded-2xl flex flex-col items-center justify-center shrink-0 shadow-lg font-black text-3xl text-white">
+              F
+              <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90 -mt-1">Global</span>
+            </div>
+            <div class="flex-1 w-full space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Tableau de maîtrise OMICS 1</h2>
+                  <p id="global-grade-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    90 flashcards • Validation stricte sur 5 sessions distinctes pour atteindre A
+                  </p>
+                </div>
+                <div class="text-right">
+                  <span id="global-avg-text" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">0.00</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">/ 5.0</span>
+                </div>
+              </div>
+
+              <!-- Barre segmentée globale F -> A -->
+              <div id="global-segmented-bar" class="h-3.5 w-full rounded-full overflow-hidden flex bg-slate-200 dark:bg-midnight-800"></div>
+
+              <!-- Légende compacte + stats rapides -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+                <div id="global-distribution-legend" class="flex flex-wrap items-center gap-2.5"></div>
+                <div class="flex items-center gap-4 text-slate-600 dark:text-slate-300 font-medium">
+                  <span>Sessions : <strong id="stat-sessions-count" class="text-indigo-600 dark:text-indigo-400">0</strong></span>
+                  <span>À réviser : <strong id="stat-due-count" class="text-amber-600 dark:text-amber-400">90</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Droite : Boutons d'action principaux -->
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 lg:w-64">
+            <button id="btn-spaced-rep" type="button" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              Révision espacée du jour
+            </button>
+            <button id="btn-open-exam-modal" type="button" class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              Mode Examen / Actif
+            </button>
+          </div>
+        </div>
+
+        <!-- Bandeau pédagogique règles A-F -->
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 font-bold">i</span>
+            <span>
+              <strong>Règle multi-sessions :</strong> max <strong>+1 niveau par session distincte</strong> (5 sessions sans erreur pour passer de F à A). Une erreur fait chuter de <strong>−2 niveaux</strong> et réinjecte immédiatement la carte dans la session.
+            </span>
+          </div>
+          <button id="btn-open-cheatsheet" type="button" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold whitespace-nowrap">
+            Mémo Mnémotechniques &amp; Notes (90) →
+          </button>
+        </div>
+      </div>
+
+      <!-- Grille des 7 Dossiers -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>Les 7 dossiers thématiques</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-midnight-800 text-slate-600 dark:text-slate-300">90 cartes</span>
+          </h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Objectif A : moyenne ≥ 4,5 • ≥ 80 % en B/A • aucune carte en F</span>
+        </div>
+
+        <div id="folders-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Injecté dynamiquement par JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VUE 2 : SESSION D'ÉTUDE ===== -->
+    <section id="view-study" class="hidden space-y-5 animate-fade-up max-w-4xl mx-auto">
+      <!-- État vide (aucune session active) -->
+      <div id="study-empty-state" class="rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 p-8 sm:p-12 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+        </div>
+        <div class="space-y-2 max-w-md mx-auto">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Aucune session d'étude en cours</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Lance une session ciblée depuis un dossier, démarre ta révision espacée du jour ou teste-toi en conditions d'examen.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-empty-spaced" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors">
+            Révision espacée du jour
+          </button>
+          <button id="btn-empty-exam" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+            Mode Examen
+          </button>
+          <button id="btn-empty-dashboard" type="button" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-midnight-800 hover:bg-slate-300 dark:hover:bg-midnight-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-colors">
+            Choisir un dossier
+          </button>
+        </div>
+      </div>
+
+      <!-- Interface Active de Session -->
+      <div id="study-active-container" class="hidden space-y-5">
+        <!-- En-tête de session -->
+        <div class="rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="session-id-badge" class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">
+                Session #1
+              </span>
+              <h2 id="session-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                Dossier 1
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <!-- Chronomètre optionnel -->
+              <div id="session-timer-box" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+                <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span id="session-timer-display">00:00</span>
+              </div>
+
+              <button id="btn-quit-session" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 border border-slate-200 dark:border-slate-700 transition-colors">
+                Quitter
+              </button>
+            </div>
+          </div>
+
+          <!-- Barre de progression de la session -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span id="session-progress-label">Validées : 0 / 14</span>
+              <span id="session-queue-label">File restante : 14 cartes</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-midnight-800 overflow-hidden">
+              <div id="session-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre d'état de la carte actuelle (Niveau F→A & Statut Multi-Sessions) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5">
+            <span id="card-grade-pill" class="inline-flex items-center justify-center w-8 h-8 rounded-xl font-black text-sm text-white shadow-sm">
+              F
+            </span>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="card-level-label" class="text-xs font-bold text-slate-800 dark:text-slate-200">Niveau F (Non acquis)</span>
+                <div id="card-level-dots" class="flex items-center gap-1 ml-1"></div>
+              </div>
+              <p id="card-sessions-info" class="text-xs text-slate-500 dark:text-slate-400">
+                Validée sur 0/5 sessions distinctes
+              </p>
+            </div>
+          </div>
+
+          <!-- Badge d'alerte de réinjection / session -->
+          <div id="card-status-badge" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold border"></div>
+        </div>
+
+        <!-- Carte 3D Interactive -->
+        <div class="flashcard-scene">
+          <div id="flashcard-inner" class="flashcard-inner cursor-pointer select-text" role="region" aria-label="Flashcard interactive">
+            <!-- RECTO (QUESTION) -->
+            <div class="flashcard-face rounded-3xl bg-white dark:bg-midnight-900 border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 dark:hover:border-indigo-500/50 shadow-lg shadow-slate-900/5 dark:shadow-black/30 p-6 sm:p-8 md:p-10 flex flex-col justify-between min-h-[340px] sm:min-h-[380px] transition-colors">
+              <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span id="card-folder-tag" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/20">
+                  Dossier 1
+                </span>
+                <span id="card-id-tag" class="font-mono text-slate-400 dark:text-slate-500">Carte #1</span>
+              </div>
+
+              <div class="my-8 space-y-5">
+                <div class="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+                  Question
+                </div>
+                <h3 id="card-question" class="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+                  <!-- Question -->
+                </h3>
+
+                <!-- Zone Indice dépliable -->
+                <div id="card-hint-box" class="hidden p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-sm text-amber-900 dark:text-amber-200 animate-fade-up">
+                  <div class="flex items-start gap-2.5">
+                    <svg class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                    <div>
+                      <span class="font-bold block text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-0.5">Indice</span>
+                      <span id="card-hint-text"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+                <button id="btn-toggle-hint" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                  <span id="btn-hint-label">Afficher l'indice</span>
+                  <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] rounded bg-amber-200/70 dark:bg-amber-500/20">H</kbd>
+                </button>
+                <span class="text-xs text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+                  Cliquer ou <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Espace</kbd> pour retourner
+                </span>
+              </div>
+            </div>
+
+            <!-- VERSO (RÉPONSE + MNÉMO + NOTE SCIENTIFIQUE) -->
+            <div class="flashcard-face flashcard-back rounded-3xl bg-white dark:bg-midnight-900 border-2 border-emerald-500/40 dark:border-emerald-500/40 shadow-lg shadow-emerald-950/5 dark:shadow-black/30 p-6 sm:p-8 md:p-10 flex flex-col justify-between min-h-[340px] sm:min-h-[380px]">
+              <div class="space-y-5">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+                  <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20">
+                    Réponse détaillée
+                  </span>
+                  <span id="card-back-id-tag" class="font-mono text-slate-400 dark:text-slate-500">Carte #1</span>
+                </div>
+
+                <!-- Rappel discret de la question -->
+                <p id="card-back-question" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 pb-3 border-b border-slate-100 dark:border-slate-800/80"></p>
+
+                <!-- Contenu structuré de la réponse -->
+                <div id="card-answer" class="space-y-2.5 text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">
+                  <!-- Injecté dynamiquement -->
+                </div>
+
+                <!-- Bloc Moyen Mnémotechnique -->
+                <div id="card-mnemo-box" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-sm text-emerald-950 dark:text-emerald-200">
+                  <div class="flex items-start gap-2.5">
+                    <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                    <div>
+                      <span class="font-bold block text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-0.5">Moyen mnémotechnique</span>
+                      <span id="card-mnemo-text" class="font-medium"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bloc Note de Précision Scientifique -->
+                <div id="card-note-box" class="hidden p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-sm text-indigo-950 dark:text-indigo-200">
+                  <div class="flex items-start gap-2.5">
+                    <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                    <div>
+                      <span class="font-bold block text-xs uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-0.5">Note de précision scientifique (erratum poly)</span>
+                      <span id="card-note-text"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 mt-5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
+                <span>Évalue ton rappel ci-dessous</span>
+                <span>Cliquer ou <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Espace</kbd> pour revoir la question</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contrôles d'évaluation (Avant / Après retournement) -->
+        <div id="controls-before-flip" class="flex justify-center">
+          <button id="btn-flip-card" type="button" class="w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2.5">
+            <span>Retourner la carte</span>
+            <kbd class="hidden sm:inline-block px-2 py-0.5 text-xs rounded-md bg-white/20 font-mono">Espace</kbd>
+          </button>
+        </div>
+
+        <div id="controls-after-flip" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- 1 : À revoir -->
+          <button id="btn-rate-again" type="button" class="group p-4 rounded-2xl bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 border-2 border-red-200 dark:border-red-500/30 text-left transition-all active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-red-700 dark:text-red-400 text-base">À revoir</span>
+              <kbd class="px-2 py-0.5 rounded-lg bg-red-200/70 dark:bg-red-500/25 text-red-800 dark:text-red-300 font-mono text-xs font-bold">1</kbd>
+            </div>
+            <p class="text-xs text-red-600/90 dark:text-red-300/80 font-medium">
+              Niveau −2 • Réinjectée dans 3–5 cartes
+            </p>
+          </button>
+
+          <!-- 2 : Presque / Difficile -->
+          <button id="btn-rate-hard" type="button" class="group p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 border-2 border-amber-200 dark:border-amber-500/30 text-left transition-all active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-amber-700 dark:text-amber-400 text-base">Presque / Difficile</span>
+              <kbd class="px-2 py-0.5 rounded-lg bg-amber-200/70 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300 font-mono text-xs font-bold">2</kbd>
+            </div>
+            <p class="text-xs text-amber-700/90 dark:text-amber-300/80 font-medium">
+              Niveau inchangé • Réinjectée pour ancrage
+            </p>
+          </button>
+
+          <!-- 3 : Maîtrisé -->
+          <button id="btn-rate-good" type="button" class="group p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 border-2 border-emerald-200 dark:border-emerald-500/30 text-left transition-all active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-emerald-700 dark:text-emerald-400 text-base">Maîtrisé</span>
+              <kbd class="px-2 py-0.5 rounded-lg bg-emerald-200/70 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 font-mono text-xs font-bold">3</kbd>
+            </div>
+            <p id="rate-good-sublabel" class="text-xs text-emerald-700/90 dark:text-emerald-300/80 font-medium">
+              +1 niveau (validation session distincte)
+            </p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Écran de Fin de Session -->
+      <div id="study-summary-container" class="hidden rounded-3xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 text-center space-y-6 shadow-lg animate-fade-up">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25">
+          <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Session terminée !</h2>
+          <p id="summary-subtitle" class="text-sm text-slate-500 dark:text-slate-400">
+            Toutes les cartes de la session (y compris les réinjections) ont été validées.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-800">
+            <div id="sum-cards" class="text-2xl font-black text-indigo-600 dark:text-indigo-400">0</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Cartes clôturées</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-800">
+            <div id="sum-levelups" class="text-2xl font-black text-emerald-600 dark:text-emerald-400">+0</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Montées de niveau</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-800">
+            <div id="sum-errors" class="text-2xl font-black text-amber-600 dark:text-amber-400">0</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Réinjections surmontées</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-800">
+            <div id="sum-duration" class="text-2xl font-black text-slate-700 dark:text-slate-200">0m 00s</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Temps de session</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-summary-dashboard" type="button" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors">
+            Retour aux Dossiers &amp; Maîtrise
+          </button>
+          <button id="btn-summary-new-spaced" type="button" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+            Nouvelle session espacée
+          </button>
+          <button id="btn-summary-planning" type="button" class="px-6 py-3 rounded-xl bg-slate-200 dark:bg-midnight-800 hover:bg-slate-300 dark:hover:bg-midnight-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-colors">
+            Cocher mon Planning 10j
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VUE 3 : PLANNING 10 JOURS & STATS ===== -->
+    <section id="view-planning" class="hidden space-y-8 animate-fade-up">
+      <!-- Section Planning 10 jours -->
+      <div class="rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Planning de révision intensif sur 10 jours</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Coche chaque créneau terminé (sauvegardé automatiquement) ou lance directement la session associée.
+            </p>
+          </div>
+          <div class="sm:text-right shrink-0">
+            <div class="text-sm font-bold text-indigo-600 dark:text-indigo-400" id="planning-progress-text">0 / 19 créneaux complétés</div>
+            <div class="w-48 h-2.5 rounded-full bg-slate-200 dark:bg-midnight-800 overflow-hidden mt-1.5 sm:ml-auto">
+              <div id="planning-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="planning-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Injecté dynamiquement par JS -->
+        </div>
+      </div>
+
+      <!-- Statistiques détaillées par dossier -->
+      <div class="rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Statistiques détaillées de maîtrise</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Répartition exacte des 90 flashcards par niveau F → A</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3 pr-4 font-semibold">Dossier</th>
+                <th class="py-3 px-2 text-center font-semibold">Note</th>
+                <th class="py-3 px-2 text-center font-semibold">Moy.</th>
+                <th class="py-3 px-2 text-center font-semibold text-red-500">F</th>
+                <th class="py-3 px-2 text-center font-semibold text-orange-500">E</th>
+                <th class="py-3 px-2 text-center font-semibold text-amber-500">D</th>
+                <th class="py-3 px-2 text-center font-semibold text-blue-500">C</th>
+                <th class="py-3 px-2 text-center font-semibold text-teal-500">B</th>
+                <th class="py-3 px-2 text-center font-semibold text-emerald-500">A</th>
+              </tr>
+            </thead>
+            <tbody id="stats-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70">
+              <!-- Injecté dynamiquement par JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Gestion des données (Export / Import / Réinitialisation) -->
+      <div class="rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Sauvegarde &amp; Transfert de progression</h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
+          Ta progression est enregistrée automatiquement dans ce navigateur (<code class="text-xs bg-slate-100 dark:bg-midnight-800 px-1.5 py-0.5 rounded">localStorage</code>). Exporte un fichier JSON pour la sauvegarder ou la transférer sur mobile/ordinateur.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-export-json" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            Exporter JSON
+          </button>
+
+          <button id="btn-copy-json" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-midnight-850 dark:hover:bg-midnight-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-sm transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+            Copier JSON
+          </button>
+
+          <label class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+            Importer JSON
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+
+          <button id="btn-open-reset-modal" type="button" class="ml-auto px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30 font-semibold text-sm transition-colors">
+            Réinitialiser la progression
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODALE : MODE EXAMEN ================= -->
+  <div id="modal-exam" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Mode Examen / Entraînement actif</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Mélange aléatoire inter-dossiers &amp; chronomètre optionnel</p>
+        </div>
+        <button data-close-modal="modal-exam" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-midnight-800">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Nombre de cartes -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Nombre de questions</label>
+          <div class="grid grid-cols-4 gap-2" id="exam-count-group">
+            <button type="button" data-exam-count="15" class="exam-count-btn py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700">15</button>
+            <button type="button" data-exam-count="30" class="exam-count-btn py-2 rounded-xl text-sm font-bold border border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">30</button>
+            <button type="button" data-exam-count="45" class="exam-count-btn py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700">45</button>
+            <button type="button" data-exam-count="90" class="exam-count-btn py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700">90 (Tout)</button>
+          </div>
+        </div>
+
+        <!-- Chronomètre -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Chronomètre</label>
+          <div class="grid grid-cols-4 gap-2" id="exam-timer-group">
+            <button type="button" data-exam-timer="0" class="exam-timer-btn py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">Libre</button>
+            <button type="button" data-exam-timer="15" class="exam-timer-btn py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">15 min</button>
+            <button type="button" data-exam-timer="30" class="exam-timer-btn py-2 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">30 min</button>
+            <button type="button" data-exam-timer="45" class="exam-timer-btn py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">45 min</button>
+          </div>
+        </div>
+
+        <!-- Priorité cartes faibles -->
+        <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-800 cursor-pointer">
+          <input id="exam-prioritize-weak" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+          <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">
+            Prioriser les cartes les plus faibles (F à C) dans le tirage aléatoire
+          </span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button data-close-modal="modal-exam" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800">Annuler</button>
+        <button id="btn-start-exam-confirm" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-500/20">
+          Lancer la simulation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALE : CONFIRMATION RÉINITIALISATION ================= -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-fade-up">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Réinitialiser toute la progression ?</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          Toutes les cartes reviendront au niveau <strong>F</strong>, le compteur de sessions et le planning seront remis à zéro. Pense à exporter un JSON avant si besoin.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button data-close-modal="modal-reset" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800">Annuler</button>
+        <button id="btn-confirm-reset" type="button" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm">
+          Oui, tout réinitialiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALE : MÉMO MNÉMOTECHNIQUES & NOTES ================= -->
+  <div id="modal-cheatsheet" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-up">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Mémo Rapide : Mnémotechniques &amp; Précisions Scientifiques</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Idéal pour le polissage final (Jour 10) ou une recherche express dans le cours</p>
+        </div>
+        <button data-close-modal="modal-cheatsheet" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-midnight-800">✕</button>
+      </div>
+
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row gap-2.5">
+        <input id="cheatsheet-search" type="text" placeholder="Rechercher un mot-clé (ex: GWAS, MALDI, UMI, DiGeorge, pI...)" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="cheatsheet-folder-filter" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">Tous les dossiers (90)</option>
+        </select>
+      </div>
+
+      <div id="cheatsheet-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+        <!-- Injecté dynamiquement -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ZONE DE NOTIFICATIONS (TOASTS) ================= -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ================= SCRIPT APPLICATION COMPLET ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. DONNÉES PÉDAGOGIQUES : 7 DOSSIERS & 90 FLASHCARDS IN EXTENSO
+       * ========================================================================= */
+      const FOLDERS = [
+        {
+          id: 'd1',
+          code: 'Dossier 1',
+          title: 'Génétique Humaine — Génome & Variations',
+          subtitle: 'Chromosomes, cytogénétique, SNP/SNV, INDEL, CNV, VNTR',
+          accent: 'indigo'
+        },
+        {
+          id: 'd2',
+          code: 'Dossier 2',
+          title: 'Génétique Humaine — Pathologies, Hérédité & GWAS',
+          subtitle: 'Transmission mendélienne, aneuploïdies, maladies monogéniques & complexes',
+          accent: 'violet'
+        },
+        {
+          id: 'd3',
+          code: 'Dossier 3',
+          title: 'Protéomique — Enjeux, Protéome & Séparation 1D/2D/SM',
+          subtitle: 'Protéome dynamique, iPS, électrophorèse 1D/2D, MALDI-TOF, MS-MS, co-IP',
+          accent: 'emerald'
+        },
+        {
+          id: 'd4',
+          code: 'Dossier 4',
+          title: 'Protéomique (Puces), Interactome & Métabolomique',
+          subtitle: 'Puces à anticorps/fonctionnelles/SELDI, petit monde, PM < 1500 Da',
+          accent: 'teal'
+        },
+        {
+          id: 'd5',
+          code: 'Dossier 5',
+          title: 'Technologies Omiques — qPCR, ddPCR & Hybridation',
+          subtitle: 'TLDA, OpenArrays, Biomark, ddPCR, Microarrays, Photolithographie, MIAME',
+          accent: 'sky'
+        },
+        {
+          id: 'd6',
+          code: 'Dossier 6',
+          title: 'Technologies de Séquençage — SAGE au Single-Cell & Spatial',
+          subtitle: 'SAGE, MPSS, 454, SOLiD, Illumina, Ion Torrent, PacBio, Nanopore, scRNA-seq, Visium',
+          accent: 'blue'
+        },
+        {
+          id: 'd7',
+          code: 'Dossier 7',
+          title: 'Analyse de Données Omiques, Validation & Visualisation',
+          subtitle: 'Normalisation, Gene Ontology, Clustering, ChIP-Seq, miRNA, Cytoscape',
+          accent: 'amber'
+        }
+      ];
+
+      const FLASHCARDS = [
+        // === DOSSIER 1 : Génétique Humaine — Génome & Variations (1 à 14) ===
+        {
+          id: 1,
+          folderId: 'd1',
+          q: "Distinguez génétique, cytogénétique, génotype et phénotype, ainsi que modèles monogéniques vs polygéniques.",
+          hint: "Pensez à l'échelle (ADN vs chromosomes) et au nombre de gènes impliqués.",
+          a: "• Génétique : étude de l'hérédité (transmission de générations en générations) au niveau des familles ou des populations. Outil non biaisé pour identifier les facteurs responsables de maladies sans connaître leur nature au préalable.\n• Cytogénétique : étude des chromosomes.\n• Génotype : séquence d'ADN et ses variations génétiques. Phénotype : expression observable de ces gènes.\n• Modèle monogénique : 1 seul gène détermine le trait/la pathologie. Modèle polygénique : combinaison de plusieurs gènes/allèles influençant une pathologie.",
+          mnemo: "Géno = le Code (Gène) ; Phéno = la Photo (ce qu'on voit)."
+        },
+        {
+          id: 2,
+          folderId: 'd1',
+          q: "Quels sont les chiffres clés du génome humain et la structure d'un chromosome ?",
+          hint: "Taille totale en pb, nombre de gènes, isoformes, % codant (exome), nombre de chromosomes et noms des bras.",
+          a: "• Taille : ~3,3 milliards de paires de bases (3,3 Gb).\n• Gènes : ~22 000 gènes, avec en moyenne ~6 isoformes par gène.\n• Exome (régions codantes) : seulement 1,5 % du génome.\n• Chromosomes : 46 chromosomes diploïdes (23 paires : 1 maternel + 1 paternel). Structure : télomères aux extrémités, centromère, bras court (p) et bras long (q).",
+          mnemo: "p = « petit » (bras court), q = la lettre suivante (bras long). 22k gènes × 6 isoformes dans 1,5 % d'exome.",
+          note: "Les notes de cours indiquent par erreur « 3,3 millions » de paires de bases : la valeur scientifique exacte pour le génome humain haploïde est bien 3,3 milliards de paires de bases (3,3 Gb)."
+        },
+        {
+          id: 3,
+          folderId: 'd1',
+          q: "Quels sont les 4 types morphologiques de chromosomes et quels chromosomes humains appartiennent à chaque catégorie ?",
+          hint: "Position du centromère : au milieu, décalé, proche du bout, ou tout au bout.",
+          a: "• Métacentriques (centromère au milieu) : chromosomes 1, 3, 16, 19, 20.\n• Acrocentriques (petits bras p riches en séquences répétées) : chromosomes 13, 14, 15, 21, 22 et Y.\n• Submétacentriques (bras court p et bras long q inégaux) : tous les autres chromosomes humains.\n• Télocentriques (pas de bras court) : absents chez l'Humain.",
+          mnemo: "Acrocentriques = « 13-14-15, 21-22, Y » (les deux triplets qui font les translocations robertsoniennes + Y). Métacentriques = « 1-3, 16-19-20 »."
+        },
+        {
+          id: 4,
+          folderId: 'd1',
+          q: "Quelles sont les 3 grandes ères de l'histoire de la cytogénétique et quel repère de coût/temps est donné pour Illumina ?",
+          hint: "Du simple comptage jusqu'au séquençage haut débit.",
+          a: "1. Ère du pré-banding : détermination du nombre de chromosomes.\n2. Ère du banding : marquage des chromosomes en bandes permettant d'identifier des anomalies structurales.\n3. Ère de la cytogénétique moléculaire : niveaux de précision bien supérieurs (FISH, puces, NGS).\n• Repère actuel : Illumina permet de séquencer 1 génome humain en 2 jours pour moins de 1 000 €.",
+          mnemo: "Pré-Banding (Compter) → Banding (Colorier) → Moléculaire (Lire la séquence)."
+        },
+        {
+          id: 5,
+          folderId: 'd1',
+          q: "Que caractérise la variabilité génomique humaine (similarité, allèles, catégories de fréquence, génome de référence) ?",
+          hint: "Quel pourcentage d'identité entre deux humains ? Quelles sont les 3 classes de fréquence ?",
+          a: "• Deux humains sont identiques à 99,9 %.\n• Chaque variation est caractérisée par 2 allèles : identiques = homozygote ; différents = hétérozygote.\n• Catégories de fréquence : fréquente (commune), rare, ou privée (présente chez 1 ou 2 individus seulement).\n• Le génome de référence est la séquence issue du Human Genome Sequencing Project.",
+          mnemo: "99,9 % identiques, 0,1 % qui fait toute la diversité (Fréquent / Rare / Privé)."
+        },
+        {
+          id: 6,
+          folderId: 'd1',
+          q: "Quelle est la différence entre SNP et SNV, et quelle base de données permet de connaître leurs fréquences ?",
+          hint: "Seuil de 1 % dans la population.",
+          a: "• SNP (Single Nucleotide Polymorphism) : variation d'un seul nucléotide présente chez plus de 1 % de la population (variant commun).\n• SNV (Single Nucleotide Variant) : variation rare d'un seul nucléotide (ex. 0,5 %, < 1 % dans la population).\n• Base de données de référence : gnomAD (regroupe les fréquences de variants sur des centaines de milliers d'individus de populations variées).",
+          mnemo: "SNP = « Populaire » (>1 %, Polymorphisme) ; SNV = Variant (souvent rare)."
+        },
+        {
+          id: 7,
+          folderId: 'd1',
+          q: "Comment s'articulent la fréquence d'un variant et son effet sur la pathologie (arbre Fréquence × Effet) ?",
+          hint: "Opposer variant rare à effet fort vs variant commun à effet modéré.",
+          a: "• Variant RARE : la plupart n'ont aucun effet ; un effet FORT signifie qu'un seul variant suffit à déclencher la maladie (Disease-causing, maladies mendéliennes).\n• Variant COMMUN (polymorphisme) : effet nul ou MODÉRÉ → augmente le risque de développer la maladie (↑ disease risk, facteur de susceptibilité dans les maladies complexes). Un variant commun n'a presque jamais d'effet fort pathogène (sélection négative).",
+          mnemo: "Rare + Fort = Cause directe ; Commun + Modéré = Facteur de risque."
+        },
+        {
+          id: 8,
+          folderId: 'd1',
+          q: "Quelles sont les deux grandes catégories de variants génétiques et quelle est l'ampleur de la variabilité chez un individu ?",
+          hint: "Petites mutations vs variants structuraux ; millions vs dizaines de milliers.",
+          a: "• Petites mutations : SNP/SNV, petites délétions, INDEL (≤ 50 pb), microsatellites. On en compte 3 à 4 millions par génome.\n• Variants structuraux : CNV (gain ou perte de segments : délétions/duplications) et réarrangements (inversions, translocations). On en compte ~20 000 par génome.",
+          mnemo: "3-4 M de petites fautes de frappe ; 20 000 gros copier-coller/couper-coller."
+        },
+        {
+          id: 9,
+          folderId: 'd1',
+          q: "Qu'est-ce qu'un INDEL et quelles sont ses conséquences moléculaires dans une région codante ?",
+          hint: "Taille limite de 50 pb et règle du multiple de 3.",
+          a: "• INDEL : insertion ou délétion jusqu'à 50 paires de bases.\n• Si le nombre de bases insérées/délétées n'est PAS un multiple de 3 → variant Frameshift (décalage du cadre de lecture).\n• Conséquences : apparition d'un codon stop prématuré → protéine tronquée ou haplo-insuffisance (un seul des 2 allèles s'exprime de façon fonctionnelle).",
+          mnemo: "Non multiple de 3 = décalage = Frameshift → protéine tronquée / haplo-insuffisance.",
+          note: "Les notes de cours comportent la coquille « apo-insuffisance » : le terme génétique exact est « haplo-insuffisance » (du grec haploos = simple, un seul allèle fonctionnel ne suffisant pas au phénotype normal)."
+        },
+        {
+          id: 10,
+          folderId: 'd1',
+          q: "Citez et comparez les 4 méthodes de détection des SNP / SNV / INDEL.",
+          hint: "Restriction, séquençage, sondes ciblées et puces pangénomiques.",
+          a: "1. RFLP : basée sur la création/suppression de sites de restriction → différence de taille des fragments en électrophorèse entre allèles normaux et mutés.\n2. Séquençage (Sanger / NGS) : détecte les variations connues ET permet de découvrir de nouvelles variations.\n3. Génotypage ciblé (TaqMan, GoldenGate, iPlex) : utilise des sondes spécifiques → uniquement sur des variations déjà connues.\n4. SNP microarrays (whole-genome) : génotypage haut débit de 5 000 à 1 million de SNP simultanément.",
+          mnemo: "RFLP (Ciseaux), Ciblé/Microarray (On ne trouve que ce qu'on connaît), Séquençage (Découverte sans a priori)."
+        },
+        {
+          id: 11,
+          folderId: 'd1',
+          q: "Que sont les CNV, quels sont leurs effets (pathologiques et évolutifs) et quelles bases de données les recensent ?",
+          hint: "Variation du nombre de copies ; exemple métabolique lié à l'alimentation.",
+          a: "• CNV (Copy Number Variant) : délétions ou duplications de segments d'ADN.\n• Effets : modifient le dosage génique (augmentation ou diminution d'expression des gènes inclus) → peuvent causer des maladies ou participer à l'évolution (ex. nombre de copies du gène de l'amylase adapté à la consommation d'amidon).\n• Bases de données : NCBI, dbSNP et EBI EVA.",
+          mnemo: "CNV = Copier-Coller / Supprimer → Amylase et amidon pour l'évolution."
+        },
+        {
+          id: 12,
+          folderId: 'd1',
+          q: "Comment détecte-t-on les CNV (CGH, Array-CGH, NGS) ?",
+          hint: "Hybridation compétitive sur chromosomes en métaphase vs puces à ADN.",
+          a: "• CGH (Comparative Genomic Hybridization) : ADN tumoral/patient et ADN normal marqués par des sondes fluorescentes différentes puis co-hybridés sur des chromosomes en métaphase → détecte de grands segments délétés ou dupliqués.\n• Array-CGH : hybridation sur des puces portant des sondes couvrant différentes régions du génome → meilleure résolution, utilisé en diagnostic hospitalier.\n• NGS : séquençage haut débit détectant plusieurs types de mutations dont les CNV.",
+          mnemo: "CGH classique = métaphase (gros morceaux) ; Array-CGH = puce (hôpital, fin)."
+        },
+        {
+          id: 13,
+          folderId: 'd1',
+          q: "Comparez les deux types de VNTR : Minisatellites vs Microsatellites (STR) et leur méthode de détection.",
+          hint: "Taille du motif, localisation génomique et applications.",
+          a: "• Minisatellites : motifs de 10 à 60 pb ; 90 % situés dans les régions télomériques ; hyperpolymorphes (très hétérozygotes) ; non représentatifs de l'ensemble du génome → empreintes génétiques, tests de paternité, enquêtes criminelles.\n• Microsatellites (STR) : motifs courts de 2 à 4 pb ; uniformément distribués dans tout le génome → clonage positionnel, marqueurs de gènes de maladies.\n• Détection : PCR suivie d'une électrophorèse sur gel à haute résolution (pour distinguer les faibles écarts de taille).",
+          mnemo: "MINI = plus grand (10-60 pb), aux Télomères, Police (paternité/crime). MICRO = plus petit (2-4 pb), Partout, Clonage positionnel."
+        },
+        {
+          id: 14,
+          folderId: 'd1',
+          q: "Pourquoi dit-on que l'approche génétique est un « outil non biaisé » ?",
+          hint: "Rapport entre la connaissance préalable du mécanisme biologique et l'identification de la cause.",
+          a: "Elle permet de découvrir les facteurs génétiques (causes ou modificateurs) responsables d'une maladie sans avoir besoin de connaître au préalable la nature biologique ou physiopathologique de cette maladie.",
+          mnemo: "Pas d'hypothèse préalable = exploration sans œillères."
+        },
+
+        // === DOSSIER 2 : Génétique Humaine — Pathologies, Hérédité & GWAS (15 à 30) ===
+        {
+          id: 15,
+          folderId: 'd2',
+          q: "Quelle est la part génétique des maladies rares vs maladies communes, et comment distingue-t-on maladies monogéniques et polygéniques ?",
+          hint: "Pourcentage des maladies rares, lois de Mendel vs populations.",
+          a: "• 70 à 80 % des maladies rares sont d'origine génétique (anomalies chromosomiques ou variants génétiques).\n• Maladies monogéniques : 1 seul gène muté suffit ; suivent les lois de Mendel ; étudiées au sein de familles.\n• Maladies communes / complexes (oligogéniques ou polygéniques) : combinaison de plusieurs allèles à risque + facteurs environnementaux ; étudiées à l'échelle de populations.",
+          mnemo: "Rare = 70-80 % génétique = Mono = Mendel = Familles. Commun = Poly = Populations + Environnement.",
+          note: "Les notes de cours comportent la coquille « maladies monosomiques » : il faut bien écrire « maladies monogéniques » (la monosomie désigne la perte d'un chromosome entier)."
+        },
+        {
+          id: 16,
+          folderId: 'd2',
+          q: "Résumez les 4 modes de transmission mendéliens classiques (AD, AR, X-dominant, X-récessif).",
+          hint: "Probabilités de transmission et différence père atteint / mère atteinte pour le chromosome X.",
+          a: "• Autosomique dominant (AD) : 1/2 risque de transmission ; 1 seul allèle muté suffit pour être malade.\n• Autosomique récessif (AR) : 1/4 risque si parents hétérozygotes sains ; patient homozygote (favorisé par consanguinité) ou hétérozygote composite (2 variants différents sur les 2 allèles du même gène).\n• Lié à l'X dominant : père atteint → 100 % des filles atteintes, 0 % des fils ; mère atteinte (hétérozygote) → 1/2 risque (filles et fils).\n• Lié à l'X récessif : père atteint → 0 % des fils atteints (ils reçoivent son Y !) et 100 % des filles porteuses saines. Mère atteinte (homozygote) → 100 % des fils atteints et 100 % des filles porteuses saines (mère conductrice : 50 % fils atteints, 50 % filles porteuses).",
+          mnemo: "Un père ne transmet JAMAIS son chromosome X à son fils (il lui donne Y) → jamais de transmission père-fils en lié à l'X !",
+          note: "Correction indispensable : les notes de cours indiquent à tort qu'en X-linked récessif « si le père est atteint, tous les fils sont atteints ». En réalité, un père atteint transmet son chromosome Y à ses fils (0 % des fils atteints) et son X muté à toutes ses filles (100 % porteuses saines)."
+        },
+        {
+          id: 17,
+          folderId: 'd2',
+          q: "Quels sont les mécanismes héréditaires non classiques et les 3 obstacles majeurs de la génétique familiale ?",
+          hint: "Nouvelles mutations, organite maternel, mélange cellulaire et pièges d'interprétation des arbres.",
+          a: "• Autres cas : variants de novo (apparaissent à la fécondation, ~100 nouvelles mutations par individu), mutations de l'ADN mitochondrial (mtDNA, transmission exclusivement maternelle), mosaïcisme, interactions complexes hérédité/environnement.\n• 3 obstacles en génétique familiale : les phénocopies (même phénotype de cause non génétique), la variabilité d'expression, et l'absence d'échantillons (membres décédés/non prélevés).",
+          mnemo: "3 pièges familiaux = P-V-A (Phénocopies, Variabilité, Absence d'échantillons)."
+        },
+        {
+          id: 18,
+          folderId: 'd2',
+          q: "Distinguez les anomalies chromosomiques numériques (aneuploïdie vs polyploïdie) et la méthode prénatale non invasive (DPNI).",
+          hint: "Trisomies viables, Turner, origine méiotique, sang maternel.",
+          a: "• Aneuploïdie : 1 chromosome en plus ou en moins (ex. trisomies 13, 18, 21 ; monosomie X = syndrome de Turner).\n• Polyploïdie : jeu(x) complet(s) de chromosomes en trop → non viable chez l'Humain.\n• Origine : accidents lors de la méiose, donc généralement non héritables.\n• Détection non invasive (sans amniocentèse) : prélèvement du sang maternel pour analyser l'ADN fœtal libre circulant.",
+          mnemo: "Aneuploïdie = 1 chr en +/- (13, 18, 21, Turner). Polyploïdie = tout le lot (non viable)."
+        },
+        {
+          id: 19,
+          folderId: 'd2',
+          q: "Quelles sont les anomalies chromosomiques structurales et quel exemple constitutionnel est détaillé dans le cours ?",
+          hint: "Translocations, délétions/duplications/inversions ; microdélétion du chromosome 22.",
+          a: "• Translocation réciproque : échange de matériel entre 2 chromosomes non-homologues.\n• Translocation non-réciproque : transfert unidirectionnel / partie de chromosome manquante.\n• Délétion, Duplication, Inversion.\n• Exemple constitutionnel : Syndrome de DiGeorge (syndrome de microdélétion récurrente sur le bras long du chromosome 22 = 22q11) entraînant anomalies faciales et cardiaques chez certains patients.",
+          mnemo: "DiGeorge = « 22q » (Délétion 22q → cœur + visage)."
+        },
+        {
+          id: 20,
+          folderId: 'd2',
+          q: "Quelle est la progression des 4 techniques de cytogénétique vers la cytogénétique moléculaire ?",
+          hint: "Du caryotype en bandes jusqu'aux puces haute résolution et au NGS.",
+          a: "1. G-banding et caryotype (résolution macroscopique).\n2. Multi-color FISH (M-FISH).\n3. CGH classique (résolution encore insuffisante).\n4. Array-CGH (résolution jusqu'à l'échelle moléculaire).\n• Ces approches sont aujourd'hui complétées/intégrées par les technologies NGS.",
+          mnemo: "G-banding → M-FISH → CGH → Array-CGH (+ NGS).",
+          note: "Le terme écrit « multibulfish » dans le polycopié correspond à la technique Multi-color FISH (M-FISH / Multicolor Fluorescence In Situ Hybridization)."
+        },
+        {
+          id: 21,
+          folderId: 'd2',
+          q: "Drépanocytose : mode de transmission, type de mutation et avantage sélectif.",
+          hint: "Maladie monogénique la plus fréquente ; lien avec un parasite.",
+          a: "• Maladie monogénique la plus fréquente (anémie, atteintes multi-organes).\n• Type de mutation : mutation faux-sens (substitution d'un nucléotide dans le gène de la β-globine).\n• Transmission : autosomique récessive (AR).\n• Avantage hétérozygote : être porteur sain (hétérozygote) protège contre le paludisme.",
+          mnemo: "Drépanocytose = AR + Faux-sens + Bouclier anti-Paludisme chez l'hétérozygote."
+        },
+        {
+          id: 22,
+          folderId: 'd2',
+          q: "Hémophilie A et B : mode de transmission, gènes responsables et type d'approche d'identification.",
+          hint: "Chromosome X et facteurs de coagulation.",
+          a: "• Transmission : récessive liée à l'X (les femmes porteuses sur un seul X ne sont pas malades).\n• Hémophilie A : mutation du gène F8 (sur le chromosome X).\n• Hémophilie B : mutation du gène F9 (sur le chromosome X).\n• Approche : identifiés comme gènes candidats (grâce à la connaissance biochimique des facteurs de coagulation).",
+          mnemo: "A vient avant B comme 8 vient avant 9 → Hémophilie A = F8, B = F9 (sur X)."
+        },
+        {
+          id: 23,
+          folderId: 'd2',
+          q: "Maladie de Huntington : transmission, mécanisme moléculaire, pénétrance et méthode de découverte.",
+          hint: "Neurodégénérative tardive, triplet répété, seuil exact.",
+          a: "• Maladie neurodégénérative familiale à transmission autosomique dominante (AD).\n• Découverte : clonage positionnel ayant identifié le locus.\n• Mécanisme : expansion de répétitions du triplet CAG (codant la glutamine) → maladie si > 36 répétitions.\n• Pénétrance complète (100 % de risque d'être malade si porteur), premiers symptômes vers 40-50 ans (âge d'apparition modulé par d'autres facteurs génétiques).",
+          mnemo: "Huntington = AD + >36 CAG (Cerveau Atteint par la Glutamine) + 100 % pénétrant à 40-50 ans."
+        },
+        {
+          id: 24,
+          folderId: 'd2',
+          q: "Mucoviscidose : transmission, locus, gène, mutation majeure et diversité des défauts fonctionnels.",
+          hint: "Canal ionique chlorure, chromosome 7, 50 % des patients homozygotes.",
+          a: "• Transmission : autosomique récessive (AR), troubles respiratoires et digestifs (plus fréquente en Europe).\n• Locus / Gène : chromosome 7, gène CFTR (codant un canal membranaire laissant passer les ions Cl⁻).\n• Mutation majeure : ΔF508 (dF508), présente à l'état homozygote chez 50 % des patients.\n• Effets des autres mutations : absence de protéine, défaut de trafic membranaire, perte ou baisse de fonction, moindre quantité ou instabilité. Des combinaisons thérapeutiques existent pour homozygotes et hétérozygotes.",
+          mnemo: "CFTR = Chr 7, Canal Cl⁻, ΔF508 (50 % homozygotes)."
+        },
+        {
+          id: 25,
+          folderId: 'd2',
+          q: "Quelle est la différence entre approche « gène candidat » et approche « non biaisée » ?",
+          hint: "Hypothèse préalable vs exploration globale.",
+          a: "• Approche gène candidat : biaisée car basée sur une hypothèse préalable sur le mécanisme physiopathologique (ex. F8/F9 dans l'hémophilie).\n• Approche non biaisée : exploration du génome entier (ou exome entier) sans a priori grâce au séquençage haut débit (NGS) ou aux puces GWAS.",
+          mnemo: "Candidat = on cherche sous le lampadaire ; Non biaisé = on éclaire toute la rue."
+        },
+        {
+          id: 26,
+          folderId: 'd2',
+          q: "Comment fonctionne l'analyse de liaison dans l'étude des cas familiaux de maladies monogéniques ?",
+          hint: "Propositus, microsatellites, recombinaison et filtrage par parenté.",
+          a: "1. Départ du cas index (propositus) puis enquête familiale.\n2. Génotypage par marqueurs microsatellites pour suivre leur co-ségrégation avec le phénotype.\n3. Principe de liaison : plus un marqueur est proche de la mutation, moins il y a de recombinaisons méiotiques entre eux → identifie une région chromosomique commune aux malades.\n4. Séquençage NGS (exome/génome/transcriptome) focalisé sur la région.\n• Filtrage par partage génétique : entre frères/sœurs on élimine 50 % des variants non partagés ; entre cousins/cousines, le partage n'est que de 12,5 % (filtrage encore plus puissant !).",
+          mnemo: "Proche = Lié (peu de recombinaison). Fratrie = 50 %, Cousins = 12,5 %."
+        },
+        {
+          id: 27,
+          folderId: 'd2',
+          q: "Comment étudie-t-on les cas sporadiques et les cas de novo, et quel est le 1er gène identifié par exome ?",
+          hint: "3 familles différentes ; analyse en trios.",
+          a: "• Cas sporadiques : comparaison de séquençages d'exomes chez plusieurs familles non apparentées présentant le même syndrome. Le 1er gène identifié ainsi (chez 3 familles différentes) est DHODH (syndrome de Miller).\n• Cas de novo : séquençage en trios (enfant atteint + parents sains) pour repérer la mutation apparue de novo chez l'enfant et absente chez les parents.",
+          mnemo: "Sporadique / 1er succès exome = DHODH (3 familles). De novo = Trio parents-enfant."
+        },
+        {
+          id: 28,
+          folderId: 'd2',
+          q: "Qu'est-ce qu'une étude GWAS (Genome-Wide Association Study) et qu'est-ce qu'elle mesure exactement ?",
+          hint: "Maladies complexes, SNP fréquents, cas vs contrôles, causalité vs risque.",
+          a: "• Étude sur le génome entier visant à identifier des associations entre génotypes (variants fréquents / polymorphismes SNP à effets faibles) et phénotypes (maladies complexes).\n• Méthode : comparaison de la fréquence allélique de centaines de milliers de SNP (génotypés sur puces à ADN) entre cas et contrôles sur de grandes cohortes (>1 000 individus).\n• Interprétation cruciale : une association signifie une différence de fréquence allélique (= augmentation du risque), PAS une causalité directe obligatoire. Permet de découvrir de nouveaux mécanismes et d'aller vers une médecine personnalisée.",
+          mnemo: "GWAS = Grands effectifs + Variants fréquents + Risque (pas causalité directe)."
+        },
+        {
+          id: 29,
+          folderId: 'd2',
+          q: "Quelles sont les 7 étapes d'une étude GWAS dans l'ordre ?",
+          hint: "De la collecte jusqu'au post-GWAS, en passant par le QC, l'imputation et le graphique en gratte-ciel.",
+          a: "1. Collecte des données phénotypiques (malade/sain) et échantillons d'ADN.\n2. Génotypage par puces à ADN (SNP arrays).\n3. Contrôle qualité (QC) : notamment stratification des populations (individus d'origines génétiques proches pour éviter les faux positifs).\n4. Imputation : inférer les génotypes de millions de marqueurs supplémentaires à partir des marqueurs génotypés.\n5. Test d'association → représentation en Manhattan plot (chromosomes en abscisse, −log₁₀(p-value) en ordonnée).\n6. Méta-analyse (combinaison de plusieurs cohortes).\n7. Analyse post-GWAS (interprétation fonctionnelle ; base de référence : GWAS Catalog).",
+          mnemo: "C-G-Q-I-M-M-P : Collecter, Génotyper, Qualité (stratification), Imputer, Manhattan, Méta-analyse, Post-GWAS."
+        },
+        {
+          id: 30,
+          folderId: 'd2',
+          q: "Quelles maladies présentent à la fois des formes monogéniques et polygéniques ? Quelles sont les limites du GWAS et qu'est-ce que le Risk Score ?",
+          hint: "4 exemples majeurs, variants de fréquence moyenne, somme des SNP.",
+          a: "• Exemples à double hérédité (monogénique ET polygénique) : cancers, diabète, fibrillation atriale, maladie d'Alzheimer.\n• Limite du GWAS : les variants de prédisposition de fréquence moyenne/intermédiaire (et les variants rares) ne sont pas étudiés par GWAS → on recourt au séquençage.\n• Risk Score (Polygenic Risk Score) : score de risque individuel calculé en combinant l'ensemble des SNP à risque présents dans le génotype d'un individu.",
+          mnemo: "Double hérédité = C-D-F-A (Cancers, Diabète, Fibrillation atriale, Alzheimer). Fréquence moyenne → Séquençage !"
+        },
+
+        // === DOSSIER 3 : Protéomique — Enjeux, Protéome & Séparation 1D/2D/SM (31 à 45) ===
+        {
+          id: 31,
+          folderId: 'd3',
+          q: "Pourquoi l'étude des protéines est-elle techniquement beaucoup plus difficile que celle de l'ADN/ARN ?",
+          hint: "Stabilité structurale, assemblage en motifs et impossibilité de PCR.",
+          a: "1. Dénaturation facile alors qu'une conformation 3D spécifique et des maturations post-traductionnelles (PTM) sont requises pour fonctionner.\n2. Modularité : les protéines sont assemblées à partir de motifs communs réarrangés (risque de réactions croisées).\n3. Absence d'amplification : impossible d'amplifier une protéine (contrairement à la PCR pour ADN/ARN) → on est limité par la quantité et souvent sous le seuil de détection.",
+          mnemo: "Les 3 obstacles protéiques = Dénaturables, Modulaires, Non-amplifiables."
+        },
+        {
+          id: 32,
+          folderId: 'd3',
+          q: "Définissez précisément : Identité, Similarité, Homologie et la spécificité Anticorps/Épitope.",
+          hint: "Exactitude vs famille chimique vs évolution ; 1 épitope ≠ 1 acide aminé.",
+          a: "• Identité : résidus strictement identiques.\n• Similarité : acides aminés différents mais appartenant à la même famille physico-chimique (points communs).\n• Homologie : existence d'un ancêtre évolutif commun (binaire : homologues ou non).\n• Anticorps / Épitope : un anticorps est spécifique d'un épitope, mais un épitope n'est pas spécifique d'un seul acide aminé. On reconnaît plusieurs épitopes pour identifier avec certitude une protéine.",
+          mnemo: "Identité = clones ; Similarité = cousins chimiques ; Homologie = même arbre généalogique."
+        },
+        {
+          id: 33,
+          folderId: 'd3',
+          q: "Comparez la physiologie « classique » et la physiologie « inverse ».",
+          hint: "Le sens de la flèche entre Fonction, Protéines et Gènes.",
+          a: "• Physiologie « classique » : Fonction → Protéines → Gènes (vision restreinte, on part d'une fonction connue).\n• Physiologie « inverse » : Gènes → Protéines → Fonction (vision globale, approche omique partant du génome/protéome pour découvrir les fonctions).",
+          mnemo: "Classique = de la Fonction vers le Gène (zoom restreint) ; Inverse = du Gène vers la Fonction (grand angle global)."
+        },
+        {
+          id: 34,
+          folderId: 'd3',
+          q: "Quel est le rôle du fond génétique/épigénétique et comment utilise-t-on les cellules iPS dans ce cadre ?",
+          hint: "L'épigénétique se transmet-elle ? Les iPS servent-elles de thérapie ou de modèle ?",
+          a: "• On n'étudie plus une mutation isolée : toute mutation s'interprète dans un fond génétique ET épigénétique donné.\n• L'épigénétique correspond à l'accessibilité du génome, dictée par l'environnement, et sa régulation se transmet.\n• Cellules iPS (déprogrammées puis reprogrammées) : peu utilisées en thérapie cellulaire (car on ne sait généralement pas les différencier jusqu'au bout), mais utilisées comme « tube à essai » pour étudier des fonds génétiques humains.",
+          mnemo: "iPS = « Tube à essai » du fond génétique, pas encore médicament cellulaire."
+        },
+        {
+          id: 35,
+          folderId: 'd3',
+          q: "Quelle est la différence entre dénaturation et réduction d'une protéine ?",
+          hint: "Conformation globale vs liaisons covalentes particulières.",
+          a: "• Dénaturation : perte de la structure tridimensionnelle (repliement secondaire/tertiaire/quaternaire).\n• Réduction : perte de structure spécifiquement par rupture des ponts disulfures (S–S).",
+          mnemo: "Réduction = coupure des ponts di-Sulfure."
+        },
+        {
+          id: 36,
+          folderId: 'd3',
+          q: "Donnez la définition dynamique du protéome et les 5 paramètres clés de son étude.",
+          hint: "Instantané spatio-temporel + maturation, PTM, stabilité, lieu, réseau.",
+          a: "• Définition : ensemble des protéines présentes dans un type cellulaire à un moment donné de sa vie, dans un environnement/conditions donnés, avec un historique donné.\n• 5 paramètres :\n1. Maturation (repliement par protéines chaperonnes, clivage du peptide-signal).\n2. Modifications post-traductionnelles / PTM (très éphémères ; ex. glycosylation qui concentre les ligands autour des zones d'interaction).\n3. Demi-vie / stabilité (régulée par l'ubiquitinylation).\n4. Localisation subcellulaire.\n5. Partenaires / interactions protéine-protéine.",
+          mnemo: "Protéome = 3D temporelle (Moment + Milieu + Mémoire). 5 paramètres : Ma-Mo-De-Lo-Pa (Maturation, Modifs PTM, Demi-vie, Localisation, Partenaires)."
+        },
+        {
+          id: 37,
+          folderId: 'd3',
+          q: "Quel est l'intérêt des biomarqueurs protéiques en médecine personnalisée ?",
+          hint: "Faut-il absolument connaître la fonction d'un biomarqueur pour l'utiliser ?",
+          a: "• La médecine personnalisée adapte le traitement à l'individu en l'identifiant par son profil (pattern) de biomarqueurs (ex. cancers).\n• Utilité clinique : évaluation du risque & prévention → diagnostic → choix thérapeutique & suivi de réponse.\n• Point clé : on n'a pas besoin de connaître la fonction biologique du biomarqueur ; ce qui compte, c'est le pattern global permettant de détecter une anomalie et d'agir.",
+          mnemo: "En clinique, le « pattern » prime sur la fonction."
+        },
+        {
+          id: 38,
+          folderId: 'd3',
+          q: "Quelles sont les 3 sources d'extraction des protéines et les 3 types de cellules en culture ?",
+          hint: "Système intégré vs désintégré ; liquides biologiques.",
+          a: "1. Tissus : système intégré avec de nombreux types cellulaires et leurs marques épigénétiques.\n2. Cellules en culture (système désintégré) :\n• Cellules primaires : issues du tissu, marques épigénétiques conservées, ultra-différenciées (génome pleinement utilisé).\n• Lignées cellulaires : immortalisées, peu différenciées, forte prolifération.\n• Cellules iPS : reprogrammées.\n3. Liquides biologiques : sang (sérum/plasma), liquide céphalo-rachidien (LCR), etc.",
+          mnemo: "Tissu = Orchestre (intégré) ; Culture = Solistes (Primaire = pro différencié, Lignée = immortelle peu différenciée, iPS = reprogrammée)."
+        },
+        {
+          id: 39,
+          folderId: 'd3',
+          q: "Comparez l'approche protéique NATIVE vs DÉNATURÉE (intérêt et risques).",
+          hint: "Qualitatif vs quantitatif ; épitopes masqués vs modularité.",
+          a: "• Approche NATIVE : intérêt qualitatif (présence ou absence). Conserve les motifs conformationnels, mais certains épitopes internes restent inaccessibles.\n• Approche DÉNATURÉE : intérêt quantitatif (séparation selon la taille) et démasque les épitopes cachés. Risque majeur : se tromper à cause de la modularité (motifs linéaires partagés par de nombreuses protéines différentes).\n• Les 3 propriétés exploitables d'une protéine : activité biologique, charge et taille.",
+          mnemo: "Natif = Qualitatif (vrai visage) ; Dénaturé = Quantitatif/taille (risque de sosies par modularité)."
+        },
+        {
+          id: 40,
+          folderId: 'd3',
+          q: "Comment fonctionne l'électrophorèse 1D des protéines et quelle est sa limite majeure ?",
+          hint: "Effet de l'agent dénaturant ; composition d'une bande unique.",
+          a: "• Principe : migration de molécules chargées dans un champ électrique. L'agent dénaturant déroule la protéine et la charge uniformément négativement → la séparation ne se fait que selon la TAILLE.\n• Limites : une seule bande peut contenir des milliers/millions de protéines de même masse (impossible à séquencer directement), et on est souvent sous le seuil de détection (pas d'amplification).",
+          mnemo: "1D = 1 critère (Taille) = embouteillage de protéines dans une même bande."
+        },
+        {
+          id: 41,
+          folderId: 'd3',
+          q: "Décrivez le principe de l'électrophorèse 2D et ce qu'elle permet d'observer.",
+          hint: "Deux propriétés physiques successives ; semi-globale et semi-quantitative.",
+          a: "• 1re dimension : focalisation isoélectrique selon la CHARGE (point isoélectrique pI), limitée à une fenêtre de pH 3 à 10 (approche semi-globale).\n• 2e dimension : séparation selon le POIDS MOLÉCULAIRE (taille).\n• Apports : individualise les protéines en spots distincts, détecte les PTM (qui modifient le poids ou le pI), semi-quantitative (taille du spot informative).\n• Reste une technique PRÉPARATIVE : on voit les spots mais il faut ensuite une technique ANALYTIQUE (spectrométrie de masse) pour identifier qui est qui.",
+          mnemo: "2D = Charge (pI 3-10) puis Taille (PM). Préparative → suivie de la SM."
+        },
+        {
+          id: 42,
+          folderId: 'd3',
+          q: "Quelles sont les 5 grandes limites techniques et biologiques de l'électrophorèse 2D ?",
+          hint: "Échantillon, pI extrêmes, récepteurs, dynamique d'expression et coloration.",
+          a: "1. Échantillon limité et protéines non amplifiables.\n2. Fenêtre de pI (3 à 10) : exclut de nombreuses protéines très basiques (ou très acides).\n3. Protéines hydrophobes (ex. récepteurs membranaires) difficiles à solubiliser/séparer.\n4. Hétérogénéité des protéines et grands écarts de niveaux d'expression (impossible de tout voir en 1 manip).\n5. Sensibilité limitée des colorations et de l'analyse quantitative.",
+          mnemo: "Limites 2D = Basiques (hors pH 3-10), Hydrophobes (récepteurs), Faible abondance (pas de PCR), Coloration."
+        },
+        {
+          id: 43,
+          folderId: 'd3',
+          q: "Quel est le rôle de la digestion enzymatique (trypsique) avant la spectrométrie de masse ?",
+          hint: "Où coupe la trypsine et qu'obtient-on ?",
+          a: "• Étape préalable indispensable à la SM : on digère la protéine par la trypsine, enzyme très efficace qui coupe après tous les acides aminés BASIQUES (Lys, Arg).\n• La combinatoire des peptides générés constitue la signature unique de la protéine = « empreinte digitale protéique » (peptide mass fingerprint).",
+          mnemo: "Trypsine = ciseaux après AA Basiques → Empreinte digitale peptidique."
+        },
+        {
+          id: 44,
+          folderId: 'd3',
+          q: "Expliquez le principe de la spectrométrie de masse MALDI-TOF, de la MS-MS et du microséquençage.",
+          hint: "Matrice, laser UV, temps de vol, cellule de collision.",
+          a: "• MALDI-TOF : échantillon mélangé à une matrice → laser UV ionise/stimule les peptides (source d'ionisation) → séparation dans un analyseur TOF (Time of Flight) selon le temps de vol sous champ électrique → spectre de masse quantifiable (1 pic = 1 peptide) donnant la carte massique.\n• Intérêts : identifie, quantifie et analyse les PTM (changement de masse), mais ne donne pas les interactions.\n• MS-MS (en tandem) : 2 spectrométries de masse consécutives séparées par une cellule de collision qui fragmente les peptides → double évaluation permettant le microséquençage (analyse AA par AA).",
+          mnemo: "MALDI-TOF = Laser + Course de vitesse (Temps de vol). MS-MS = Double coupure avec cellule de collision."
+        },
+        {
+          id: 45,
+          folderId: 'd3',
+          q: "Comment réalise-t-on une analyse protéomique différentielle fiable et comment étudie-t-on les interactions (co-IP) ?",
+          hint: "Nombre d'échantillons, marquage couleur bicolore (x2), anticorps + 2D.",
+          a: "• Analyse différentielle : analyser suffisamment d'échantillons (ex. 20) pour gommer la variabilité individuelle (mixer sans marquer est dangereux). On peut marquer chaque condition d'une couleur différente puis mixer, MAIS il faut répéter l'expérience au moins 2 fois en inversant les couleurs (dye-swap) pour vérifier que ce qui est vu en rouge l'est aussi en vert.\n• Étude des interactions : ajouter un anticorps pour co-précipiter (co-IP) la protéine cible ainsi que ses partenaires directs et indirects, puis séparer le complexe par électrophorèse 2D pour les identifier.",
+          mnemo: "Différentiel = 20 échantillons ou Mix coloré ×2 (rouge↔vert). Interactions = Co-IP + 2D."
+        },
+
+        // === DOSSIER 4 : Protéomique (Puces), Interactome & Métabolomique (46 à 55) ===
+        {
+          id: 46,
+          folderId: 'd4',
+          q: "Pourquoi la conception des puces à protéines est-elle plus complexe que celle des puces à ADN ?",
+          hint: "Stabilité, diversité physico-chimique et problème du support.",
+          a: "• Les protéines sont peu stables (faites pour être dégradées) et leurs propriétés chimiques varient énormément selon la séquence (hydrophiles/hydrophobes, acides/basiques).\n• Le contact avec une surface peut altérer leur conformation 3D et donc leur activité biologique (et la renaturation est parfois impossible sans chaperonnes).\n• Support critique : doit assurer l'arrimage tout en maintenant la configuration spatiale authentique ; la gélose échoue pour les protéines hydrophobes ; on ajoute des bloquants (ex. albumine) contre les interactions non spécifiques.\n• 3 étapes clés : dépôt → interactions cibles-sondes (conditions physiologiques) → détection.",
+          mnemo: "ADN = uniforme et rigide ; Protéines = fragiles, capricieuses (acides/basiques, hydrophobes/hydrophiles) et dépendantes du support."
+        },
+        {
+          id: 47,
+          folderId: 'd4',
+          q: "Quelles sont les caractéristiques et les limites des puces à anticorps (puces analytiques) ?",
+          hint: "Sonde vs cible, monoclonal, gène-candidat, formats sandwich et phase inverse.",
+          a: "• Principe : Sonde = anticorps fixé sur la puce ; Cible = protéine native d'un mélange (réaction antigène-anticorps en parallèle). Un anticorps monoclonal cible toujours le même épitope. Très efficace pour découvrir des biomarqueurs.\n• Limites : disponibilité des anticorps, accessibilité de l'épitope (notamment pour les protéines membranaires, en format sandwich ou en phase inverse), qualité de préparation de l'échantillon, et approche de type « gène-candidat » (impossible de découvrir une protéine inconnue).\n• Marquage amont / GFP : utile pour suivre plusieurs échantillons (activité reportrice GFP), mais risque de masquer des interactions ultérieures.",
+          mnemo: "Puce Ac = Native + Biomarqueurs, mais aveugle à l'inconnu (gène-candidat) et sensible à l'accessibilité."
+        },
+        {
+          id: 48,
+          folderId: 'd4',
+          q: "À quoi servent les puces à protéines FONCTIONNELLES ? Et quelle est la limite des puces à ARN ?",
+          hint: "3 types d'échantillons testés sur les sondes protéiques ; mécanisme de régulation des ARN.",
+          a: "• Puces fonctionnelles (sondes = protéines ou peptides immobilisés) : étudient directement les interactions biologiques avec :\n1. Protéines → interactions protéine-protéine.\n2. Médicaments / drogues → découverte et mise au point de médicaments (récepteur + ligand marqué).\n3. Enzymes → étude des modifications post-traductionnelles (substrat + enzyme marquée).\n• Puces à ARN (souvent utilisées quand la protéine est trop complexe) : limite majeure = l'ARN interférence (ARNi).",
+          mnemo: "Fonctionnelle = P-M-E (Protéines, Médicaments, Enzymes/PTM)."
+        },
+        {
+          id: 49,
+          folderId: 'd4',
+          q: "Quel est le principe et l'intérêt des puces mixtes de type SELDI ?",
+          hint: "Association de 2 techniques : capture sélective + analyse de masse.",
+          a: "• Mixte car combine chromatographie d'AFFINITÉ (phase préparatoire retenant uniquement une famille de protéines sur la puce) + SPECTROMÉTRIE DE MASSE.\n• Produit un spectre massique minimaliste (« code-barres » = profil d'élution simplifié).\n• Applications : diagnostic clinique et découverte de nouveaux médicaments.",
+          mnemo: "SELDI = Affinité + SM = Code-barres simplifié."
+        },
+        {
+          id: 50,
+          folderId: 'd4',
+          q: "Que signifie « l'interactome » et quelles sont ses deux propriétés topologiques clés ?",
+          hint: "Réseau d'interactions ; au-delà de la simple liste du protéome.",
+          a: "• L'interactome est le réseau global des interactions entre protéines (plus informatif que le protéome isolé).\n• Propriétés du réseau : il est NON ALÉATOIRE et de type « TOUT PETIT MONDE » (small-world network : présence de hubs très connectés permettant de relier rapidement n'importe quels nœuds).",
+          mnemo: "Interactome = Réseau social cellulaire (Non aléatoire + Petit monde)."
+        },
+        {
+          id: 51,
+          folderId: 'd4',
+          q: "Comparez la temporalité et la complexité du Génome, du Transcriptome, du Protéome et du Métabolome.",
+          hint: "Du moins dynamique au « millième de seconde » ; évolution du nombre de molécules.",
+          a: "• Génome : statique, en aucun cas représentatif de ce qui se passe à l'instant T.\n• Transcriptome : partiellement représentatif.\n• Protéome : beaucoup plus représentatif de l'état cellulaire.\n• Métabolome (fruit du protéome / catabolisme) : informatif au MILLIÈME DE SECONDE ! De plus, les métabolites sont beaucoup moins nombreux que les gènes ou protéines de départ.",
+          mnemo: "Plus on descend vers le métabolome, plus c'est instantané (ms) et moins il y a de molécules différentes."
+        },
+        {
+          id: 52,
+          folderId: 'd4',
+          q: "Quelle est la définition chimique de la métabolomique (seuil de masse moléculaire) ?",
+          hint: "Molécules organiques de petite taille en Daltons.",
+          a: "La métabolomique étudie l'ensemble des molécules organiques détectables dans l'organisme dont le poids moléculaire est inférieur à 1 500 Daltons (PM < 1 500 Da).",
+          mnemo: "Métabolite = petite molécule organique < 1 500 Da."
+        },
+        {
+          id: 53,
+          folderId: 'd4',
+          q: "Citez les grands domaines d'application de la métabolomique vus en cours.",
+          hint: "Clinique/médicaments, agroalimentaire/environnement, imagerie.",
+          a: "• Médical / Clinique : analyses sanguines et urinaires cliniques, cholestérol, maladies génétiques, suivi de greffe (transplant monitoring), imagerie MRS et CS.\n• Pharmacologie / Toxicologie : tests de toxicologie, essais cliniques, phénotypage médicamenteux (drug phenotyping), observance thérapeutique (drug compliance).\n• Industrie / Agroalimentaire / Environnement : suivi de fermentation, tests alimentaires & boissons, nutraceutique, nutrition, qualité de l'eau, analyses pétrochimiques.",
+          mnemo: "3 pôles : Clinique (sang/urine/greffe/MRS), Pharma (toxico/essais/compliance), Industrie (alim/fermentation/eau)."
+        },
+        {
+          id: 54,
+          folderId: 'd4',
+          q: "Comment passe-t-on des voies de signalisation aux biomarqueurs en protéomique/métabolomique ?",
+          hint: "Pipeline conceptuel de fin de cours (3 étapes).",
+          a: "Des voies de signalisation (réseaux métaboliques et d'interactions) → vers des modèles (visions simplifiées et quantifiées du système) → vers l'identification de biomarqueurs (signatures/profils exploitables en diagnostic et suivi).",
+          mnemo: "Voies → Modèles → Biomarqueurs."
+        },
+        {
+          id: 55,
+          folderId: 'd4',
+          q: "Comparez les 3 types de puces cliniques du schéma « Clinical samples » (sérum/plasma vs lysats).",
+          hint: "Fusion protein, Antibody, Reversed-phase → quel biomarqueur candidat pour chacun ?",
+          a: "• Sérum/plasma → Fusion protein microarray → découverte d'auto-anticorps biomarqueurs candidats (Autoantibody biomarker candidate).\n• Sérum, plasma, lysats tissulaires → Antibody microarray → biomarqueurs protéiques candidats.\n• Lysats cellulaires ou tissulaires → Reversed-phase protein microarray (RPPA) → biomarqueurs protéiques candidats.\n• Après analyse des données (heatmap) → évaluation du risque/prévention, diagnostic, suivi thérapeutique.",
+          mnemo: "Fusion = pêche aux Auto-Ac ; Antibody & RPPA = pêche aux Protéines."
+        },
+
+        // === DOSSIER 5 : Technologies Omiques — qPCR, ddPCR & Hybridation (56 à 67) ===
+        {
+          id: 56,
+          folderId: 'd5',
+          q: "Distinguez les technologies « gène cible / candidat » des technologies « multigènes / multi-omiques ».",
+          hint: "Citez 4 techniques classiques monogéniques vs l'objectif du haut débit.",
+          a: "• Gène cible / candidat (1 ou quelques gènes) : Southern-blot (ADN), Northern-blot (ARN), PCR, RT-PCR, hybridation in situ (ISH), Real-time PCR (qPCR).\n• Multigènes / multi-omiques : étude simultanée d'un grand nombre de gènes déjà décrits ou de l'ensemble des gènes codants (microfluidic cards, ddPCR, microarrays, NGS).",
+          mnemo: "Blots + PCR classique = 1 gène à la fois ; Microfluidique/Puces/NGS = échelle génomique."
+        },
+        {
+          id: 57,
+          folderId: 'd5',
+          q: "Décrivez le principe, le débit et les 5 catégories d'applications des cartes microfluidiques (TLDA).",
+          hint: "Extension TaqMan, nombre de gènes/plaque, ADNc, 5 types d'assays.",
+          a: "• TaqMan Low Density Array (TLDA) : extension de la RT-PCR basée sur des sondes TaqMan fluorescentes pour des gènes connus (ARNm → RT en ADNc + TaqPol dans des puits ~1,5 µL).\n• Débit/nature : jusqu'à 384 gènes par plaque, moyen débit, semi-quantitative.\n• 5 catégories d'assays : 1) Profil d'expression (2,8 M), 2) CNV (1,8 M), 3) Génotypage SNP (17 M), 4) miRNA (30 000), 5) Détection de mutations (900).",
+          mnemo: "TLDA = 384 gènes TaqMan, Moyen débit, 5 cibles (Expression, CNV, SNP, miRNA, Mutations)."
+        },
+        {
+          id: 58,
+          folderId: 'd5',
+          q: "Quels sont les deux exemples de miniaturisation des cartes microfluidiques cités dans le cours ?",
+          hint: "OpenArrays (Applied Biosystems) et Biomark — comparez leurs volumes et capacités.",
+          a: "• OpenArrays (Applied Biosystems) : taille d'une lame de microscope, nanopuits de 30 nL ; fonctionne par 3 lames simultanées (12 à 24 échantillons × 3 = 1 728 à 2 880 réactions × 3).\n• Microfluidic cards Biomark : miniaturisation extrême, volumes de 5 à 10 nL ; de 1 728 à 18 432 réactions par jour.",
+          mnemo: "OpenArrays = 30 nL (3 lames) ; Biomark = 5-10 nL (jusqu'à 18k réactions/jour)."
+        },
+        {
+          id: 59,
+          folderId: 'd5',
+          q: "Expliquez le principe complet de la ddPCR (Droplet Digital PCR / Next-Generation qPCR).",
+          hint: "Pourquoi la faire ? Combien de gouttelettes ? Quelle loi statistique ? Quelle quantification ?",
+          a: "• Intérêt : résoudre l'hétérogénéité cellulaire / analyse de rares cibles (single-cell).\n• Principe : partitionnement de 20 µL de mélange PCR en 20 000 gouttelettes selon la dilution limite. D'après la loi de Poisson, chaque gouttelette contient 0 ou 1 à 3 fragments d'ADN.\n• Amplification PCR classique puis comptage en point final de la fluorescence : gouttelettes positives (« bright ») vs négatives (« dark »).\n• Nature : quantification ABSOLUE (nombre exact de copies/transcrits). Multiplexage possible avec des fluorophores de couleurs différentes.",
+          mnemo: "ddPCR = 20 µL → 20 000 gouttes → Loi de Poisson → Comptage absolu Bright/Dark."
+        },
+        {
+          id: 60,
+          folderId: 'd5',
+          q: "Dressez le tableau comparatif exact entre PCR classique, qPCR et dPCR.",
+          hint: "Mode de détection (point final vs temps réel) et type de quantification.",
+          a: "• PCR classique : détection en point final (end-point, électrophorèse) ; qualitative ou semi-quantitative.\n• qPCR (Real-time PCR) : détection en temps réel (real-time) ; quantification relative (ou quantitative avec courbes standards / calibrateur).\n• dPCR (Digital PCR) : détection en point final (end-point sur partitions) ; quantification ABSOLUE (sans courbe standard).",
+          mnemo: "PCR = fin + quali ; qPCR = temps réel + relatif ; dPCR = fin (partitions) + ABSOLU."
+        },
+        {
+          id: 61,
+          folderId: 'd5',
+          q: "Quel est le principe général des méthodes par hybridation (Microarrays / puces pangénomiques) ?",
+          hint: "Support, sondes fixées vs cible marquée, complémentarité.",
+          a: "• Support solide (verre, silice, plaques) sur lequel sont ancrées des sondes d'ADN monobrins synthétiques (20 à 400 bases).\n• L'échantillon (ADN ou ARN → ADNc dénaturé monobrin) est marqué par un fluorophore (vert ou rouge) puis mis à hybrider sur la puce.\n• Les brins parfaitement complémentaires se lient fortement ; après lavage, la localisation de la fluorescence révèle les gènes présents/exprimés à l'échelle pangénomique.",
+          mnemo: "Sonde = fixe sur la puce ; Cible = échantillon fluorescent qui vient s'hybrider."
+        },
+        {
+          id: 62,
+          folderId: 'd5',
+          q: "Comment fonctionnent les puces spottées (Spotted DNA arrays) et que signifient les 4 couleurs observées ?",
+          hint: "Taille des sondes, co-hybridation Cy3/Cy5, Noir/Rouge/Vert/Jaune.",
+          a: "• Principe : une aiguille robotisée dépose des sondes de 60 à 400 bases sur la puce. Co-hybridation de 2 échantillons marqués différemment (vert Cy3 et rouge Cy5), lavage, puis lecture à 2 longueurs d'onde.\n• Code couleurs :\n- Noir : gène absent dans les deux échantillons.\n- Rouge ou Vert : gène exprimé dans un seul des deux échantillons.\n- Jaune : co-hybridation → co-expression du gène dans les deux échantillons.",
+          mnemo: "Vert + Rouge = Jaune (co-exprimé) ; Noir = rien."
+        },
+        {
+          id: 63,
+          folderId: 'd5',
+          q: "Décrivez la fabrication des puces oligonucléotidiques par photolithographie in situ.",
+          hint: "Substrat photosensible, lumière, masques, groupements OH, taille finale.",
+          a: "• Toute la lame (wafer) est recouverte d'un substrat photosensible.\n• On place un masque perforé aux endroits voulus et on éclaire : la lumière déprotège le substrat et libère des groupements –OH réactifs.\n• On ajoute le 1er nucléotide (ex. T) qui ne se fixe que sur les –OH exposés.\n• On décale/change de masque et on répète cycle par cycle (C, A, G...) jusqu'à synthétiser in situ des sondes haute densité d'environ 25 bases (25-mer).",
+          mnemo: "Lumière + Masque → OH libres → +1 base → 25-mer haute densité."
+        },
+        {
+          id: 64,
+          folderId: 'd5',
+          q: "Quelle est la particularité des puces GeneChip (Affymetrix) avec les paires PM / MM ?",
+          hint: "Nombre d'oligos par gène, extrémité 3', contrôle négatif intégré.",
+          a: "• Pour chaque gène, 10 à 20 oligonucléotides courts (25-mer) sont sélectionnés vers l'extrémité 3' (détection des épissages alternatifs et mutations).\n• Chaque sonde « Perfect Match » (PM, parfaitement complémentaire) est appariée à une sonde « Mismatch » (MM) contenant volontairement une mutation centrale servant de contrôle négatif (bruit de fond / hybridation non spécifique).\n• L'expression réelle est calculée en comparant/divisant les signaux PM et MM. Permet aussi la détection de SNP.",
+          mnemo: "GeneChip = 20 paires PM/MM par gène (MM = témoin négatif à faute centrale)."
+        },
+        {
+          id: 65,
+          folderId: 'd5',
+          q: "Comment fonctionne la technologie High-density Bead DNA Array d'Illumina ?",
+          hint: "Billes de 3 µm, fibres optiques gravées à l'acide, extension fluorescente.",
+          a: "• Des centaines de copies d'oligonucléotides (sonde 50 nt + adresse 29 nt) sont greffées sur des micro-billes de 3 µm (1 type de bille par allèle).\n• Les billes se logent sur des lames de verre ou dans des encoches gravées à l'acide à l'extrémité de fibres optiques.\n• Étapes : fragmentation de l'ADN → hybridation sur les billes → révélation par extension d'un nucléotide fluorescent (détection A/A, A/B, B/B).",
+          mnemo: "Illumina BeadArray = Billes 3 µm + Encoches acide + Extension fluorescente."
+        },
+        {
+          id: 66,
+          folderId: 'd5',
+          q: "Comment analyse-t-on et normalise-t-on le signal d'une puce à ADN, et comment valide-t-on les résultats ?",
+          hint: "Spot/bkg, spot blanc, formule Log2(Cy5/Cy3), techniques de validation.",
+          a: "• Qualité du spot : calcul de l'aire/diamètre, moyenne d'intensité interne, bruit de fond externe → rapport Signal/Bruit (spot/bkg). Un spot saturé (trop d'hybridation) apparaît BLANC.\n• Normalisation bicolore : Log₂(Cy5 / Cy3) (Condition 1 / Référence) pour donner le même poids aux faibles et fortes intensités :\n- Log₂ < 0 : gène sous-exprimé dans l'échantillon rouge.\n- Log₂ = 0 : gène invariant.\n- Log₂ > 0 : gène sur-exprimé dans l'échantillon rouge.\n• Validation expérimentale : RT-PCR quantitative en temps réel, Western Blot ou Immuno/Histochimie.",
+          mnemo: "Blanc = Saturé ; Log2 > 0 = Up (Rouge), Log2 < 0 = Down, Log2 = 0 = Neutre."
+        },
+        {
+          id: 67,
+          folderId: 'd5',
+          q: "Citez les principaux types spécialisés de microarrays (dont Cellular/siRNA) et le projet MIAME.",
+          hint: "Exon, CGH, SNP, transfection sur polymère, standard de publication.",
+          a: "• Exon arrays / 3' exon arrays (organisation structurale, épissage ; note : les puces transcriptomiques sont aujourd'hui supplantées par le RNA-seq).\n• CGH / Tiling arrays : ciblage de gains/pertes génomiques (complémentaire au séquençage).\n• SNP arrays, miRNA arrays, Protein/Peptide/Antibody arrays, Tissue microarrays.\n• Cellular / siRNA microarrays : dépôt robotisé de polymère + siRNA/plasmides sur lame → transfection inverse des cellules qui poussent dessus → si elles ne poussent pas, le siRNA/plasmide les inhibe (analyse phénotypique).\n• Projet MIAME : Minimum Information About a Microarray Experiment (standard qualité pour assurer fiabilité et reproductibilité des données publiées).",
+          mnemo: "MIAME = Règles d'or de reproductibilité des puces."
+        },
+
+        // === DOSSIER 6 : Technologies de Séquençage — SAGE au Single-Cell & Spatial (68 à 81) ===
+        {
+          id: 68,
+          folderId: 'd6',
+          q: "Décrivez les étapes clés du séquençage SAGE (Serial Analysis of Gene Expression).",
+          hint: "PolyT-biotine, DpnII, MmeI (~17 pb), concatémères, Sanger.",
+          a: "1. Capture des ARNm par queue polyT-biotine → synthèse ADNc.\n2. Digestion par une 1re enzyme de restriction (DpnII, extrémités cohésives) → 1 fragment par ARNm.\n3. Purification des fragments 3' par complexe streptavidine-biotine + centrifugation.\n4. Ligation d'un 1er adaptateur contenant le site d'une 2e enzyme (MmeI) qui coupe ~17 bases plus loin (créant un tag court signature de ~20 pb).\n5. Ligation d'un 2e adaptateur, PCR douce, retrait des adaptateurs, concaténation des tags dans un vecteur et séquençage Sanger → 20 000 à 60 000 signatures.",
+          mnemo: "SAGE = Biotin-polyT → DpnII → MmeI (17 pb) → Concaténation → Sanger."
+        },
+        {
+          id: 69,
+          folderId: 'd6',
+          q: "En quoi consiste la technique MPSS (Massively Parallel Signature Sequencing) par rapport à SAGE ?",
+          hint: "Passage au parallélisme sur billes et dilution limite.",
+          a: "• Même principe de départ (tags signatures), mais au lieu de concaténer pour du Sanger, chaque fragment amplifié est accroché individuellement sur une microbille par dilution limite (17 millions de billes → 1 fragment par bille).\n• Amplification clonale sur chaque bille, puis chargement sur une flow cell (1 puits = 1 bille amplifiée) pour un séquençage massivement parallèle.",
+          mnemo: "MPSS = SAGE mis en parallèle sur 17 millions de billes en flow cell."
+        },
+        {
+          id: 70,
+          folderId: 'd6',
+          q: "Expliquez le principe du pyroséquençage Roche 454 (NGS 2e génération) et sa cascade enzymatique.",
+          hint: "PCR en émulsion, pyrophosphate, APS, sulfurylase, luciférase, homopolymères.",
+          a: "• Préparation : fragmentation en 600-800 pb, adaptateurs, capture sur billes par dilution limite, PCR en émulsion (centaines de milliers de copies/bille), dépôt en puits.\n• Séquençage par chimiluminescence, cycle de 1 nucléotide à la fois : l'incorporation d'une base libère un pyrophosphate (PPi) → réagit avec l'APS grâce à la sulfurylase → produit de l'ATP → utilisé par la luciférase pour oxyder la luciférine → émission de lumière.\n• L'intensité lumineuse est proportionnelle au nombre de bases identiques incorporées successivement (homopolymères).",
+          mnemo: "454 = PPi → ATP (Sulfurylase) → Lumière (Luciférase). Plus ça brille, plus il y a de bases identiques !"
+        },
+        {
+          id: 71,
+          folderId: 'd6',
+          q: "Comment fonctionne le séquençage par ligation SOLiD ?",
+          hint: "Sondes de 2 bases connues + bases universelles, 16 amorces, décalage n-1.",
+          a: "• Après fragmentation et ajout d'adaptateurs, une amorce universelle s'hybride et on utilise un jeu de sondes oligonucléotidiques couplées à 4 fluorophores (représentant des paires de 2 bases connues + 3 bases universelles, soit 16 combinaisons).\n• Si la sonde s'apparie, une ADN ligase l'accroche et on lit la couleur (identifiant 2 bases), puis on clive et on poursuit les cycles.\n• Comme il y a des bases universelles non lues entre chaque double base, on redénature le brin et on recommence en décalant l'amorce d'une base (n−1, 5 rounds au total) pour lire chaque base deux fois.",
+          mnemo: "SOLiD = Ligase + Sondes 2 bases + 5 rounds décalés d'1 base (n-1)."
+        },
+        {
+          id: 72,
+          folderId: 'd6',
+          q: "Décrivez le principe complet du séquençage par synthèse Illumina (flow cell, Bridge PCR, lecture).",
+          hint: "Dilution limite, ponts, clusters, 1 base/cycle, codes-barres, Paired-end.",
+          a: "1. Fixation des fragments simple brin (avec adaptateurs) sur une flow cell tapissée d'oligos complémentaires (en excès → dilution limite pour une répartition uniforme).\n2. Amplification par Bridge PCR (en pont) : l'autre extrémité du fragment se replie sur un oligo voisin → synthèse → formation d'un cluster de centaines de milliers de copies identiques.\n3. Séquençage par synthèse : 4 nucléotides marqués chacun d'une couleur différente, incorporés 1 base par cycle (terminateurs réversibles → clivage du groupement protecteur après imagerie).\n• Atouts : multiplexage de plusieurs patients sur la même flow cell grâce aux codes-barres (index) ; Paired-end sequencing (lecture dans les deux sens).",
+          mnemo: "Illumina = Flow cell → Pont (Bridge PCR) → Cluster → 1 base/1 couleur par cycle."
+        },
+        {
+          id: 73,
+          folderId: 'd6',
+          q: "Quel est le principe du séquençage Ion Torrent (semi-conducteur) ?",
+          hint: "Pas de fluorescence ni de lumière : que libère l'incorporation d'un nucléotide ?",
+          a: "• Séquençage par synthèse base par base sur une puce semi-conductrice (sans optique ni fluorophores).\n• Lors de l'incorporation d'une base, un proton (H⁺) est libéré, provoquant une micro-variation de pH détectée électriquement par le semi-conducteur.\n• L'intensité du signal électrique indique si plusieurs bases identiques (homopolymères) ont été incorporées d'affilée.",
+          mnemo: "Ion Torrent = 1 base incorporée = 1 H⁺ = variation de pH électrique (zéro lumière)."
+        },
+        {
+          id: 74,
+          folderId: 'd6',
+          q: "Quelles sont les spécificités du RNA-seq (fragilité, amorces, small RNA, Whole vs 3' RNA-seq) ?",
+          hint: "Dégradation, oligo-dT vs random hexamers, rapidité du 3'.",
+          a: "• Sensibilité : l'ARN se dégrade vite (surtout en tissus pathologiques) → test de qualité indispensable avant séquençage.\n• Synthèse ADNc : oligo-dT (pour cibler les ARNm polyA) ou random hexamers (se fixent partout pour les ARN totaux). Les small RNA / ncRNA exigent des librairies spécifiques pour les distinguer des ARN dégradés.\n• Whole RNA-seq vs 3' RNA-seq : le 3' RNA-seq ne séquence que l'extrémité 3' des ARNm → perd des infos (ex. épissage), mais est plus rapide et suffisant pour un screening d'expression.\n• Analyse : alignement des reads sur les gènes et comptage pour quantifier les niveaux d'expression.",
+          mnemo: "Oligo-dT = ARNm polyA ; Random hexamers = tout l'ARN ; 3' RNA-seq = screening express."
+        },
+        {
+          id: 75,
+          folderId: 'd6',
+          q: "Comparez « Mapping-first » et « Assembly-first (de novo) » pour reconstruire des séquences NGS.",
+          hint: "Présence ou absence d'un génome de référence.",
+          a: "• Mapping-first : on aligne bioinformatiquement les reads sur un génome de référence déjà connu (ex. génome humain) pour reconstituer les gènes et détecter des variants.\n• Assembly-first (de novo) : on assemble les reads entre eux grâce à leurs zones de chevauchement sans référence → utilisé pour découvrir le génome d'espèces exotiques ou non encore séquencées.",
+          mnemo: "Mapping = calquer sur un modèle ; De novo = faire un puzzle sans l'image sur la boîte."
+        },
+        {
+          id: 76,
+          folderId: 'd6',
+          q: "Distinguez « profondeur de séquençage » et « couverture », et citez les 3 limites majeures de l'alignement de reads courts.",
+          hint: "Superposition vs pourcentage du génome ; erreurs, répétitions, copies.",
+          a: "• Profondeur de séquençage : nombre de reads qui se superposent sur une même position (augmente la fiabilité et permet de corriger les erreurs de séquençage).\n• Couverture de séquençage : pourcentage de la longueur totale du génome effectivement lu.\n• 3 défis de l'alignement (short reads) :\n1. Erreurs de lecture (résolues en augmentant la profondeur).\n2. Séquences répétées trop longues par rapport à la taille des reads → alignement ambigu/impossible.\n3. Copies de gènes (paralogues) → les fragments courts s'alignent tous sur la même copie sans les distinguer.",
+          mnemo: "Profondeur = épaisseur (×30) ; Couverture = largeur (%). Short reads piégés par Répétitions & Copies."
+        },
+        {
+          id: 77,
+          folderId: 'd6',
+          q: "Quels avantages décisifs apporte le séquençage de 3e génération (Single Molecule / Long Reads) ?",
+          hint: "Taille des reads (>10 kb) et résolution des 3 limites des short reads.",
+          a: "• Séquençage d'une seule molécule produisant des reads longs (> 10 kb), réduisant la quantité d'enzymes et de matériel génétique nécessaire.\n• Résout les problèmes majeurs des reads courts : traverse entièrement les copies de gènes (lit avant et après), résout les séquences répétées, détecte les variants structuraux et rend l'assemblage de novo beaucoup plus fiable.",
+          mnemo: "Long reads (>10 kb) = enjambent les répétitions et les copies de gènes d'un seul coup !"
+        },
+        {
+          id: 78,
+          folderId: 'd6',
+          q: "Décrivez le principe du Real-time Sequencing (PacBio / 3e génération).",
+          hint: "Micro-puits 45×100 nm, polymérase au fond, 4 dNTP fluorescents, 8-20 kb.",
+          a: "• Utilise des micro-plaques à nanopuits (45 nm × 100 nm, ZMW) avec une ADN polymérase immobilisée au fond de chaque cuve.\n• Répartition par dilution limite (1 long fragment par puits).\n• Ajout des 4 dNTP couplés à 4 fluorophores différents : la fluorescence spécifique est enregistrée en temps réel au rythme naturel de la polymérase.\n• Reads de 8 à 20 kb, lecture rapide, faibles volumes réactionnels et erreurs minimisées.",
+          mnemo: "PacBio = 1 polymérase au fond d'un nanopuits (45×100 nm) filmée en direct sur 8-20 kb."
+        },
+        {
+          id: 79,
+          folderId: 'd6',
+          q: "Quelles sont les deux approches de 4e génération (Illumina Synthetic Long-Read et Oxford Nanopore) ?",
+          hint: "Micro-puits + barcoding vs pore protéique alpha-hémolysine et courant électrique.",
+          a: "• Illumina Synthetic Long-Read (NovaSeq 6000) : isolement de longs fragments en micro-puits → sous-fragmentation + code d'identité (barcode) + adaptateurs → séquençage court puis réassemblage synthétique par code.\n• Oxford Nanopore (Single-molecule electrical sequencing) : une protéine moteur fait passer l'ADN simple brin dans un pore biologique (alpha-hémolysine). Chaque base/k-mer module le courant électrique (signal en « squiggles ») selon son encombrement stérique.\n• Plateformes Nanopore : MinION (miniaturisé USB), GridION (5 MinIONs), PromethION (48 flow cells) et SmidgION (séquenceur pour smartphone).",
+          mnemo: "Nanopore = Alpha-hémolysine + Courant (squiggles) → MinION (1), GridION (5), PromethION (48), SmidgION (téléphone)."
+        },
+        {
+          id: 80,
+          folderId: 'd6',
+          q: "Quel est le principe du Single-cell RNA-seq (scRNA-seq) et la structure exacte en 4 parties des oligos sur microbilles ?",
+          hint: "Microgouttelette = 1 cellule + 1 bille ; longueurs exactes 12 nt et 8 nt.",
+          a: "• Objectif : dissocier doucement un tissu pour mesurer l'expression des ARNm dans chaque cellule individuellement (distinguer les sous-populations saines, pathologiques ou répondeuses à un traitement).\n• Encapsulation en micro-gouttelette : 1 cellule + 1 microbille tapissée d'oligonucléotides à 4 parties :\n1. Adaptateur / PCR handle : commun à toutes les billes (amorce PCR).\n2. Cell barcode (12 nucléotides) : unique par bille (= identifie la cellule).\n3. UMI (8 nucléotides = Unique Molecular Identifier ; 16 millions de combinaisons) : unique par molécule d'oligo (= compte chaque ARNm d'origine sans biais PCR).\n4. Séquence poly-dT : capture la queue polyA des ARNm après lyse cellulaire.\n• L'approche single-cell s'applique aussi en génomique, épigénomique et protéomique.",
+          mnemo: "Oligo scRNA-seq = Handle (commun) + Cell Barcode (12 nt = qui) + UMI (8 nt = combien) + Poly-dT (attrape l'ARNm).",
+          note: "Les notes de cours contiennent la coquille « Bionic Molecular Identifier » : l'acronyme UMI signifie bien « Unique Molecular Identifier » (permettant d'éliminer les duplicats de PCR lors du comptage des transcrits)."
+        },
+        {
+          id: 81,
+          folderId: 'd6',
+          q: "Comment fonctionne la transcriptomique spatiale (10X Visium Spatial Transcriptomics) ?",
+          hint: "4 coupes congelées sur lame, spots barcodés, perméabilisation.",
+          a: "• On dépose 4 coupes de tissus congelés sur une lame divisée en carrés contenant des spots d'oligonucléotides ancrés (même structure que scRNA-seq mais avec un barcode spatial identifiant les coordonnées du spot).\n• On lyse et perméabilise les cellules pour que les ARNm diffusent directement sur les oligos situés juste en dessous, puis on récupère et on séquence → on obtient le transcriptome tout en conservant l'architecture spatiale du tissu.",
+          mnemo: "Visium = scRNA-seq sur lame congelée qui garde la carte GPS de chaque ARNm !"
+        },
+
+        // === DOSSIER 7 : Analyse de Données Omiques, Validation & Visualisation (82 à 90) ===
+        {
+          id: 82,
+          folderId: 'd7',
+          q: "Quel est le pipeline complet d'analyse de données haut débit (de Raw data à Function) ?",
+          hint: "5 grandes étapes incluant filtrage et tests statistiques.",
+          a: "1. Raw data (données brutes).\n2. Normalisation (étape indispensable quelle que soit la technologie haut débit).\n3. Filtrage : Présent/Absent, valeur minimale, Fold change.\n4. Analyse statistique et structuration (3 branches) :\n• Significativité (t-test, SAM, Rank Product).\n• Classification (listes de gènes).\n• Clustering.\n5. Interprétation fonctionnelle : Gene Ontology (GO).",
+          mnemo: "Raw → Normalize → Filter → (Stats / Classif / Clustering) → GO Function."
+        },
+        {
+          id: 83,
+          folderId: 'd7',
+          q: "Quelles sont les 3 grandes catégories de classification de la Gene Ontology (GO) ?",
+          hint: "Quoi (processus), Où (compartiment), Comment (activité moléculaire).",
+          a: "La Gene Ontology associe chaque gène à sa fonction selon 3 catégories :\n1. Processus biologique (Biological Process) : ex. développement, motilité.\n2. Composant cellulaire (Cellular Component) : compartiment subcellulaire associé.\n3. Fonction moléculaire (Molecular Function) : ex. activité catalytique, transporteur, enzymatique.",
+          mnemo: "GO = B-C-M (Biologique = rôle global, Cellulaire = adresse, Moléculaire = métier biochimique)."
+        },
+        {
+          id: 84,
+          folderId: 'd7',
+          q: "Quel est le principe du Clustering de données omiques et comment lit-on une matrice / heatmap d'expression ?",
+          hint: "2 algorithmes (hiérarchique et k) ; code couleur vert/rouge.",
+          a: "• Objectif : regrouper les gènes qui varient simultanément (co-expression) entre conditions cellulaires ou environnementales.\n• Algorithmes : regroupement hiérarchique et méthode des centres de gravité k (k-means).\n• Matrice / Heatmap : on part d'un patchwork désordonné de valeurs codées en couleurs (vert = sous-exprimé, rouge = sur-exprimé), puis le clustering réorganise les gènes par similarité pour faire émerger des clusters cohérents (colonnes = conditions expérimentales).",
+          mnemo: "Clustering = ranger les gènes qui dansent ensemble (Hiérarchique ou k-means) ; Vert = bas, Rouge = haut."
+        },
+        {
+          id: 85,
+          folderId: 'd7',
+          q: "Comment recherche-t-on le « sens biologique » d'un cluster de gènes co-exprimés ?",
+          hint: "Étape in silico puis validation au laboratoire.",
+          a: "• Hypothèse : si plusieurs gènes sont dans le même cluster, ils partagent probablement un régulateur commun.\n• 1re étape (bioinformatique) : prédiction de régions promotrices communes, de facteurs de transcription (FT) ou de miRNA régulateurs.\n• 2e étape (validation biologique) : confirmer expérimentalement l'effet du régulateur par ChIP-Seq, puces/cartes miRNA, transcriptomique ou histologie.",
+          mnemo: "Même cluster = même chef d'orchestre (FT ou miRNA) → Prédire (bioinfo) puis Prouver (wet-lab)."
+        },
+        {
+          id: 86,
+          folderId: 'd7',
+          q: "Expliquez le principe et le but du ChIP-Seq (Chromatin Immunoprecipitation Sequencing).",
+          hint: "Cross-linking, fragmentation, immunoprécipitation, séquençage.",
+          a: "• But : valider et identifier à l'échelle du génome les gènes co-régulés par un même facteur de transcription (FT).\n• Étapes : 1) Cross-linking pour fixer de façon covalente les interactions ADN-protéines → 2) Fragmentation de l'ADN → 3) Immunoprécipitation avec un anticorps anti-FT → 4) Séquençage NGS des fragments d'ADN récupérés.",
+          mnemo: "ChIP-Seq = Coller (cross-link) → Couper → Pêcher au FT (IP) → Séquencer."
+        },
+        {
+          id: 87,
+          folderId: 'd7',
+          q: "Quelles sont les deux méthodes expérimentales citées pour valider/étudier des miRNA candidats ?",
+          hint: "Carte microfluidique avec primer spécial vs puces à miRNA.",
+          a: "1. Carte microfluidique miRNA : isolation/séparation des ARN puis utilisation de primers de RT reconnaissant une petite partie du miRNA et formant une boucle double brin (stem-loop) pour synthétiser l'ADNc → RT-PCR et normalisation graphique.\n2. Hybridation sur puces à miRNA : transformation des miRNA en ARNc avec incorporation d'uraciles (U) couplés à des fluorophores verts et rouges → comparaison des couleurs des spots (1 spot = 1 miRNA).",
+          mnemo: "miRNA = Microfluidique (RT en boucle) ou Puce miRNA (U vert/rouge)."
+        },
+        {
+          id: 88,
+          folderId: 'd7',
+          q: "Associez les 6 types de représentations graphiques des données omiques à leur usage précis.",
+          hint: "Diagramme (Venn), Secteur, Network, Map, Heat map, Cytoscape.",
+          a: "1. Diagramme (de Venn) : forme la plus simple, montre les gènes en commun aux intersections.\n2. Secteur (camembert) : représente la répartition proportionnelle d'un grand nombre de gènes (ex. par fonctions GO).\n3. Network (réseau) : exprime des relations orientées de cause à effet entre gènes.\n4. Map : annotations structurales positionnées le long du génome.\n5. Heat map : visualise par dégradés de couleurs (rouge/vert ou bleu) les niveaux de sur/sous-expression ou d'enrichissement ChIP.\n6. Cytoscape : place tous les gènes identifiés dans des voies de signalisation et visualise le poids/l'importance des relations dans leur environnement.",
+          mnemo: "Venn = communs ; Secteur = parts ; Network = flèches cause-effet ; Map = carte ADN ; Heatmap = couleurs expression ; Cytoscape = réseau de signalisation pondéré."
+        },
+        {
+          id: 89,
+          folderId: 'd7',
+          q: "Quels sont les 3 tests statistiques cités dans le cours pour évaluer la significativité différentielle en omique ?",
+          hint: "Un test classique et deux méthodes spécifiques aux données omiques/microarrays.",
+          a: "• t-test (Student)\n• SAM (Significance Analysis of Microarrays)\n• Rank Product",
+          mnemo: "T-S-R : t-test, SAM, Rank Product."
+        },
+        {
+          id: 90,
+          folderId: 'd7',
+          q: "Question de synthèse — Pour étudier une maladie complexe fréquente vs une maladie rare familiale vs l'hétérogénéité cellulaire d'une tumeur, quelle technologie omique choisir ?",
+          hint: "Reliez les 3 cours (GWAS, exome/liaison, scRNA-seq/protéomique).",
+          a: "• Maladie complexe fréquente : GWAS (puces SNP sur grande cohorte cas/contrôles, QC stratification, imputation, Manhattan plot, PRS) + séquençage pour variants de fréquence moyenne.\n• Maladie rare familiale : analyse de liaison (microsatellites, propositus) + séquençage NGS (exome/génome, trios si de novo) ou Array-CGH si suspicion de CNV/microdélétion (ex. DiGeorge).\n• Hétérogénéité cellulaire d'une tumeur : scRNA-seq (barcodes 12 nt + UMI 8 nt) ou Spatial Transcriptomics (10X Visium) pour le transcriptome, ddPCR pour quantification absolue de transcrits rares, et protéomique (2D + MALDI-TOF/MS-MS ou puces à anticorps) / métabolomique (<1500 Da) pour les biomarqueurs fonctionnels.",
+          mnemo: "Complexe = GWAS ; Rare = Exome/Liaison/CGH ; Hétérogénéité = scRNA-seq / Visium / ddPCR."
+        }
+      ];
+
+      /* =========================================================================
+       * 2. PLANNING DE RÉVISION SUR 10 JOURS
+       * ========================================================================= */
+      const PLANNING_DAYS = [
+        {
+          day: 'Jour 1',
+          totalTime: '1h15',
+          theme: 'Socle Génétique Humaine',
+          tasks: [
+            {
+              id: 'j1_t1',
+              label: 'Dossier 1 — Découverte & Encodage actif (Génome, Chromosomes & Variations)',
+              duration: '1h15',
+              actionLabel: 'Lancer D1',
+              action: { type: 'folder', folderId: 'd1' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 2',
+          totalTime: '1h35',
+          theme: 'Pathologies, Hérédité & GWAS',
+          tasks: [
+            {
+              id: 'j2_t1',
+              label: 'Dossier 2 — Découverte (Modes mendéliens, Aneuploïdies, GWAS)',
+              duration: '1h15',
+              actionLabel: 'Lancer D2',
+              action: { type: 'folder', folderId: 'd2' }
+            },
+            {
+              id: 'j2_t2',
+              label: 'Répétition espacée — Dossier 1 (2e session distincte)',
+              duration: '20 min',
+              actionLabel: 'Réviser D1',
+              action: { type: 'folder', folderId: 'd1' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 3',
+          totalTime: '1h35',
+          theme: 'Protéomique Fondamentale & SM',
+          tasks: [
+            {
+              id: 'j3_t1',
+              label: 'Dossier 3 — Découverte (Protéome, iPS, 1D/2D, MALDI-TOF/MS-MS)',
+              duration: '1h15',
+              actionLabel: 'Lancer D3',
+              action: { type: 'folder', folderId: 'd3' }
+            },
+            {
+              id: 'j3_t2',
+              label: 'Répétition espacée — Dossier 2 (2e session distincte)',
+              duration: '20 min',
+              actionLabel: 'Réviser D2',
+              action: { type: 'folder', folderId: 'd2' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 4',
+          totalTime: '1h20',
+          theme: 'Puces Protéines, Interactome & Métabolomique',
+          tasks: [
+            {
+              id: 'j4_t1',
+              label: 'Dossier 4 — Découverte (Puces Ac/SELDI, Petit monde, PM < 1500 Da)',
+              duration: '45 min',
+              actionLabel: 'Lancer D4',
+              action: { type: 'folder', folderId: 'd4' }
+            },
+            {
+              id: 'j4_t2',
+              label: 'Répétition espacée — Dossiers 1 & 3',
+              duration: '35 min',
+              actionLabel: 'Réviser D1+D3',
+              action: { type: 'multiFolder', folderIds: ['d1', 'd3'], title: 'Répétition espacée J4 (D1 & D3)' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 5',
+          totalTime: '1h40',
+          theme: 'qPCR, ddPCR & Hybridation',
+          tasks: [
+            {
+              id: 'j5_t1',
+              label: 'Dossier 5 — Découverte (TLDA, ddPCR, Microarrays, MIAME)',
+              duration: '1h15',
+              actionLabel: 'Lancer D5',
+              action: { type: 'folder', folderId: 'd5' }
+            },
+            {
+              id: 'j5_t2',
+              label: 'Répétition espacée — Dossiers 2 & 4',
+              duration: '25 min',
+              actionLabel: 'Réviser D2+D4',
+              action: { type: 'multiFolder', folderIds: ['d2', 'd4'], title: 'Répétition espacée J5 (D2 & D4)' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 6',
+          totalTime: '1h55',
+          theme: 'Séquençage NGS (1re à 4e gén., scRNA-seq, Visium)',
+          tasks: [
+            {
+              id: 'j6_t1',
+              label: 'Dossier 6 — Découverte (SAGE/MPSS, 454, Illumina, PacBio, Nanopore, Visium)',
+              duration: '1h30',
+              actionLabel: 'Lancer D6',
+              action: { type: 'folder', folderId: 'd6' }
+            },
+            {
+              id: 'j6_t2',
+              label: 'Répétition espacée — Dossiers 3 & 5',
+              duration: '25 min',
+              actionLabel: 'Réviser D3+D5',
+              action: { type: 'multiFolder', folderIds: ['d3', 'd5'], title: 'Répétition espacée J6 (D3 & D5)' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 7',
+          totalTime: '1h30',
+          theme: 'Analyse de Données & Clôture du Programme',
+          tasks: [
+            {
+              id: 'j7_t1',
+              label: 'Dossier 7 — Découverte (Pipeline, GO, Clustering, ChIP-Seq, Cytoscape)',
+              duration: '45 min',
+              actionLabel: 'Lancer D7',
+              action: { type: 'folder', folderId: 'd7' }
+            },
+            {
+              id: 'j7_t2',
+              label: 'Répétition espacée — Dossiers 1, 4 & 6',
+              duration: '45 min',
+              actionLabel: 'Réviser D1+D4+D6',
+              action: { type: 'multiFolder', folderIds: ['d1', 'd4', 'd6'], title: 'Répétition espacée J7 (D1, D4 & D6)' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 8',
+          totalTime: '1h45',
+          theme: 'Consolidation Ciblée & Tableaux Comparatifs',
+          tasks: [
+            {
+              id: 'j8_t1',
+              label: 'Consolidation ciblée — Toutes les cartes de niveau F à C',
+              duration: '1h15',
+              actionLabel: 'Cartes F–C',
+              action: { type: 'weakAll', maxLevel: 3, title: 'Consolidation ciblée J8 (Cartes F à C)' }
+            },
+            {
+              id: 'j8_t2',
+              label: 'Entraînement actif comparatif (Tableaux PCR/qPCR/dPCR, NGS, Hérédité, Visualisations)',
+              duration: '30 min',
+              actionLabel: 'Session Tableaux',
+              action: { type: 'cardIds', ids: [10, 13, 16, 20, 29, 39, 41, 44, 51, 60, 66, 70, 72, 73, 78, 79, 80, 88], title: 'Entraînement Comparatif J8 (18 cartes clés)' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 9',
+          totalTime: '1h45',
+          theme: 'Simulation d\'Examen & Cas Pratiques',
+          tasks: [
+            {
+              id: 'j9_t1',
+              label: 'Simulation complète — Mode Examen chronométré (45 cartes aléatoires / 45 min)',
+              duration: '1h00',
+              actionLabel: 'Simul. 45 min',
+              action: { type: 'examPreset', count: 45, minutes: 45 }
+            },
+            {
+              id: 'j9_t2',
+              label: 'Rédaction active : Cas pratiques & Synthèse multi-omique',
+              duration: '45 min',
+              actionLabel: 'Cas pratiques',
+              action: { type: 'cardIds', ids: [14, 25, 26, 27, 28, 30, 45, 54, 55, 82, 85, 90], title: 'Cas Pratiques & Synthèse J9 (12 cartes)' }
+            }
+          ]
+        },
+        {
+          day: 'Jour 10',
+          totalTime: '1h00',
+          theme: 'Polissage Final vers le Niveau A',
+          tasks: [
+            {
+              id: 'j10_t1',
+              label: 'Validation ultime — Cartes restantes en dessous du niveau A',
+              duration: '40 min',
+              actionLabel: 'Cap vers A',
+              action: { type: 'weakAll', maxLevel: 4, title: 'Polissage final J10 (Objectif A)' }
+            },
+            {
+              id: 'j10_t2',
+              label: 'Relecture rapide des moyens mnémotechniques & errata scientifiques',
+              duration: '20 min',
+              actionLabel: 'Ouvrir Mémo',
+              action: { type: 'openCheatSheet' }
+            }
+          ]
+        }
+      ];
+
+      /* =========================================================================
+       * 3. CONSTANTES DU SYSTÈME DE MAÎTRISE A–F
+       * ========================================================================= */
+      const STORAGE_KEY = 'omics1_m1_mastery_state_v1';
+
+      const LEVEL_INFO = [
+        { level: 0, grade: 'F', label: 'Non acquis',    bg: 'bg-red-500',     text: 'text-red-500',     pill: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',     intervalHours: 0 },
+        { level: 1, grade: 'E', label: 'Fragile',       bg: 'bg-orange-600',  text: 'text-orange-500',  pill: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30', intervalHours: 6 },
+        { level: 2, grade: 'D', label: 'En cours',      bg: 'bg-amber-500',   text: 'text-amber-500',   pill: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',   intervalHours: 24 },
+        { level: 3, grade: 'C', label: 'Intermédiaire', bg: 'bg-blue-500',    text: 'text-blue-500',    pill: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',       intervalHours: 48 },
+        { level: 4, grade: 'B', label: 'Solide',        bg: 'bg-teal-500',    text: 'text-teal-500',    pill: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30',       intervalHours: 72 },
+        { level: 5, grade: 'A', label: 'Maîtrisé',      bg: 'bg-emerald-500', text: 'text-emerald-500', pill: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30', intervalHours: 120 }
+      ];
+
+      /* =========================================================================
+       * 4. ÉTAT PERSISTANT & ÉTAT DE SESSION ACTIVE
+       * ========================================================================= */
+      let state = createDefaultState();
+      let currentView = 'dashboard';
+      let activeSession = null;
+      let timerInterval = null;
+
+      // Paramètres courants de la modale examen
+      let examModalConfig = { count: 30, minutes: 30 };
+
+      /** Crée une structure d'état vierge pour les 90 cartes */
+      function createDefaultState() {
+        const cards = {};
+        FLASHCARDS.forEach(c => {
+          cards[c.id] = {
+            level: 0,
+            lastUpgradedSessionId: null,
+            distinctSessionIds: [],
+            attempts: 0,
+            errors: 0,
+            lastReviewed: null,
+            nextReviewAt: 0
+          };
+        });
+        return {
+          version: 1,
+          theme: 'dark',
+          sessionCounter: 0,
+          sessionsCompleted: 0,
+          cards,
+          planningChecks: {}
+        };
+      }
+
+      /** Charge l'état depuis localStorage avec fusion sécurisée */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+
+          const base = createDefaultState();
+          state.theme = parsed.theme === 'light' ? 'light' : 'dark';
+          state.sessionCounter = Number.isInteger(parsed.sessionCounter) ? parsed.sessionCounter : 0;
+          state.sessionsCompleted = Number.isInteger(parsed.sessionsCompleted) ? parsed.sessionsCompleted : 0;
+          state.planningChecks = (parsed.planningChecks && typeof parsed.planningChecks === 'object') ? parsed.planningChecks : {};
+
+          if (parsed.cards && typeof parsed.cards === 'object') {
+            FLASHCARDS.forEach(c => {
+              const saved = parsed.cards[c.id];
+              if (saved && typeof saved === 'object') {
+                const lvl = Math.max(0, Math.min(5, parseInt(saved.level, 10) || 0));
+                base.cards[c.id] = {
+                  level: lvl,
+                  lastUpgradedSessionId: saved.lastUpgradedSessionId ?? null,
+                  distinctSessionIds: Array.isArray(saved.distinctSessionIds) ? saved.distinctSessionIds : [],
+                  attempts: Number(saved.attempts) || 0,
+                  errors: Number(saved.errors) || 0,
+                  lastReviewed: saved.lastReviewed || null,
+                  nextReviewAt: Number(saved.nextReviewAt) || 0
+                };
+              }
+            });
+          }
+          state.cards = base.cards;
+        } catch (err) {
+          console.error('Erreur chargement localStorage:', err);
+        }
+      }
+
+      /** Sauvegarde l'état dans localStorage */
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Erreur sauvegarde localStorage:', err);
+          showToast('Impossible de sauvegarder dans le stockage local.', 'error');
+        }
+      }
+
+      /* =========================================================================
+       * 5. CALCULS DE MAÎTRISE (A À F) PAR DOSSIER & GLOBAL
+       * ========================================================================= */
+      /**
+       * Calcule le niveau de maîtrise strict (A à F) pour un ensemble de cartes.
+       * Règles :
+       *  F : avg < 0.8
+       *  E : 0.8 à 1.79
+       *  D : 1.8 à 2.79
+       *  C : 2.8 à 3.69
+       *  B : 3.7 à 4.49
+       *  A : avg >= 4.5 ET >= 80% en B/A ET aucune carte en F
+       */
+      function computeMasteryMetrics(cardList) {
+        const counts = [0, 0, 0, 0, 0, 0];
+        let sum = 0;
+        const total = cardList.length;
+
+        cardList.forEach(c => {
+          const cs = state.cards[c.id];
+          const lvl = cs ? cs.level : 0;
+          counts[lvl] += 1;
+          sum += lvl;
+        });
+
+        const avg = total > 0 ? sum / total : 0;
+        const ratioBA = total > 0 ? (counts[4] + counts[5]) / total : 0;
+        const hasF = counts[0] > 0;
+
+        let gradeIdx = 0; // F
+        let blockedFromA = false;
+
+        if (avg < 0.8) {
+          gradeIdx = 0;
+        } else if (avg < 1.8) {
+          gradeIdx = 1;
+        } else if (avg < 2.8) {
+          gradeIdx = 2;
+        } else if (avg < 3.7) {
+          gradeIdx = 3;
+        } else if (avg < 4.5) {
+          gradeIdx = 4;
+        } else {
+          // Moyenne >= 4.5 : vérifier les 2 garde-fous pour A
+          if (ratioBA >= 0.8 && !hasF) {
+            gradeIdx = 5;
+          } else {
+            gradeIdx = 4; // Plafonné à B tant que les conditions de A ne sont pas réunies
+            blockedFromA = true;
+          }
+        }
+
+        const weakCount = counts[0] + counts[1] + counts[2]; // F, E, D
+        return {
+          total,
+          counts,
+          avg,
+          ratioBA,
+          hasF,
+          gradeInfo: LEVEL_INFO[gradeIdx],
+          blockedFromA,
+          weakCount
+        };
+      }
+
+      /** Retourne les cartes dues pour la révision espacée */
+      function getDueCards() {
+        const now = Date.now();
+        return FLASHCARDS.filter(c => {
+          const cs = state.cards[c.id];
+          return cs.level < 5 && (cs.nextReviewAt <= now || cs.level <= 2);
+        });
+      }
+
+      /* =========================================================================
+       * 6. MOTEUR DE SESSION MULTI-SESSIONS & RÉINJECTION
+       * ========================================================================= */
+      /** Mélange Fisher-Yates */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /** Démarre une nouvelle session avec un sessionId unique */
+      function startSession({ title, cardIds, mode = 'standard', shuffle = false, timerMinutes = 0 }) {
+        if (!cardIds || cardIds.length === 0) {
+          showToast('Aucune carte disponible pour cette sélection.', 'info');
+          return;
+        }
+
+        // Arrêter un éventuel chrono précédent
+        stopTimer();
+
+        // Incrémenter le compteur global de sessions (identifiant de session distincte)
+        state.sessionCounter += 1;
+        const sessionId = state.sessionCounter;
+        saveState();
+
+        const queue = shuffle ? shuffleArray(cardIds) : cardIds.slice();
+        const cardMeta = {};
+        queue.forEach(id => {
+          cardMeta[id] = {
+            failedInSession: false,
+            hardInSession: false,
+            reinjectedCount: 0,
+            completed: false
+          };
+        });
+
+        activeSession = {
+          sessionId,
+          title,
+          mode,
+          initialTotal: queue.length,
+          queue,
+          cardMeta,
+          completedCount: 0,
+          levelUps: 0,
+          reinjectionsTotal: 0,
+          isFlipped: false,
+          hintVisible: false,
+          startedAt: Date.now(),
+          timerMinutes: timerMinutes || 0,
+          remainingSeconds: timerMinutes > 0 ? timerMinutes * 60 : 0
+        };
+
+        if (timerMinutes > 0 || mode === 'exam') {
+          startTimer();
+        }
+
+        switchView('study');
+        renderStudyView();
+        updateNavDots();
+        showToast(`Session #${sessionId} démarrée (${queue.length} cartes)`, 'info');
+      }
+
+      /** Gère la notation d'une carte : 'again' (1), 'hard' (2), 'good' (3) */
+      function rateCurrentCard(rating) {
+        if (!activeSession || !activeSession.isFlipped || activeSession.queue.length === 0) return;
+
+        const cardId = activeSession.queue.shift();
+        const cs = state.cards[cardId];
+        const meta = activeSession.cardMeta[cardId];
+        const now = Date.now();
+
+        cs.attempts += 1;
+        cs.lastReviewed = now;
+
+        if (rating === 'again') {
+          // ERREUR : -2 niveaux (min 0/F), marquée échouée dans la session, réinjectée 3 à 5 cartes plus loin
+          const oldLevel = cs.level;
+          cs.level = Math.max(0, cs.level - 2);
+          cs.errors += 1;
+          cs.nextReviewAt = now;
+          meta.failedInSession = true;
+          meta.reinjectedCount += 1;
+          activeSession.reinjectionsTotal += 1;
+
+          const insertPos = Math.min(activeSession.queue.length, 3 + Math.floor(Math.random() * 3));
+          activeSession.queue.splice(insertPos, 0, cardId);
+
+          const dropMsg = oldLevel > cs.level
+            ? `Niveau ${LEVEL_INFO[oldLevel].grade} → ${LEVEL_INFO[cs.level].grade} • Réinjectée`
+            : `Niveau F maintenu • Réinjectée`;
+          showToast(dropMsg, 'error');
+
+        } else if (rating === 'hard') {
+          // PRESQUE / DIFFICILE : niveau inchangé, réinjectée plus loin pour ancrage sans montée de niveau cette session
+          cs.nextReviewAt = now + 4 * 3600 * 1000;
+          meta.hardInSession = true;
+          meta.reinjectedCount += 1;
+          activeSession.reinjectionsTotal += 1;
+
+          const insertPos = Math.min(activeSession.queue.length, 4 + Math.floor(Math.random() * 3));
+          activeSession.queue.splice(insertPos, 0, cardId);
+
+          showToast(`Ancrage requis (${LEVEL_INFO[cs.level].grade}) • Réinjectée plus loin`, 'warning');
+
+        } else if (rating === 'good') {
+          // MAÎTRISÉ : +1 niveau UNIQUEMENT si aucune erreur/difficulté dans cette session ET pas déjà montée dans cette session
+          const canUpgrade = !meta.failedInSession && !meta.hardInSession && cs.lastUpgradedSessionId !== activeSession.sessionId;
+
+          if (canUpgrade) {
+            if (cs.level < 5) {
+              cs.level += 1;
+              activeSession.levelUps += 1;
+              showToast(`Validée ! Niveau ${LEVEL_INFO[cs.level].grade} (${cs.level}/5)`, 'success');
+            } else {
+              showToast(`Maîtrise A confirmée !`, 'success');
+            }
+            cs.lastUpgradedSessionId = activeSession.sessionId;
+            if (!cs.distinctSessionIds.includes(activeSession.sessionId)) {
+              cs.distinctSessionIds.push(activeSession.sessionId);
+            }
+          } else {
+            showToast(`Carte stabilisée pour cette session (${LEVEL_INFO[cs.level].grade})`, 'info');
+          }
+
+          // Prochaine révision espacée selon le niveau actuel
+          const hours = LEVEL_INFO[cs.level].intervalHours;
+          cs.nextReviewAt = now + hours * 3600 * 1000;
+          meta.completed = true;
+          activeSession.completedCount += 1;
+        }
+
+        saveState();
+
+        // Vérifier fin de session
+        if (activeSession.queue.length === 0) {
+          finishSession();
+        } else {
+          activeSession.isFlipped = false;
+          activeSession.hintVisible = false;
+          renderStudyView();
+        }
+      }
+
+      /** Clôture la session active et affiche le résumé */
+      function finishSession() {
+        stopTimer();
+        state.sessionsCompleted += 1;
+        saveState();
+
+        const elapsedSec = Math.max(1, Math.floor((Date.now() - activeSession.startedAt) / 1000));
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = elapsedSec % 60;
+
+        document.getElementById('sum-cards').textContent = String(activeSession.completedCount);
+        document.getElementById('sum-levelups').textContent = `+${activeSession.levelUps}`;
+        document.getElementById('sum-errors').textContent = String(activeSession.reinjectionsTotal);
+        document.getElementById('sum-duration').textContent = `${mins}m ${String(secs).padStart(2, '0')}s`;
+        document.getElementById('summary-subtitle').textContent =
+          `Session #${activeSession.sessionId} (${activeSession.title}) clôturée avec succès.`;
+
+        activeSession = null;
+        updateNavDots();
+
+        document.getElementById('study-empty-state').classList.add('hidden');
+        document.getElementById('study-active-container').classList.add('hidden');
+        document.getElementById('study-summary-container').classList.remove('hidden');
+
+        renderDashboard();
+        renderPlanningAndStats();
+      }
+
+      /** Lance une session intelligente de Révision Espacée du jour */
+      function startSpacedRepetitionSession() {
+        const now = Date.now();
+        // Trier toutes les cartes par priorité pédagogique :
+        // 1. Cartes non maîtrisées (level < 5) et dues
+        // 2. Niveau le plus faible en priorité, puis la plus anciennement révisée
+        const candidates = FLASHCARDS.filter(c => state.cards[c.id].level < 5)
+          .sort((a, b) => {
+            const ca = state.cards[a.id];
+            const cb = state.cards[b.id];
+            const dueA = ca.nextReviewAt <= now ? 0 : 1;
+            const dueB = cb.nextReviewAt <= now ? 0 : 1;
+            if (dueA !== dueB) return dueA - dueB;
+            if (ca.level !== cb.level) return ca.level - cb.level;
+            return (ca.lastReviewed || 0) - (cb.lastReviewed || 0);
+          });
+
+        const selected = (candidates.length > 0 ? candidates : shuffleArray(FLASHCARDS))
+          .slice(0, 20)
+          .map(c => c.id);
+
+        startSession({
+          title: 'Révision espacée du jour (20 cartes prioritaires)',
+          cardIds: selected,
+          mode: 'spaced',
+          shuffle: false
+        });
+      }
+
+      /* =========================================================================
+       * 7. CHRONOMÈTRE DE SESSION
+       * ========================================================================= */
+      function startTimer() {
+        stopTimer();
+        const timerBox = document.getElementById('session-timer-box');
+        const timerDisplay = document.getElementById('session-timer-display');
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+
+        const updateDisplay = () => {
+          if (!activeSession) return;
+          if (activeSession.timerMinutes > 0) {
+            const mins = Math.floor(activeSession.remainingSeconds / 60);
+            const secs = activeSession.remainingSeconds % 60;
+            timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (activeSession.remainingSeconds <= 60) {
+              timerDisplay.classList.add('text-red-500');
+            } else {
+              timerDisplay.classList.remove('text-red-500');
+            }
+          } else {
+            const elapsed = Math.floor((Date.now() - activeSession.startedAt) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            timerDisplay.classList.remove('text-red-500');
+          }
+        };
+
+        updateDisplay();
+        timerInterval = setInterval(() => {
+          if (!activeSession) {
+            stopTimer();
+            return;
+          }
+          if (activeSession.timerMinutes > 0) {
+            if (activeSession.remainingSeconds > 0) {
+              activeSession.remainingSeconds -= 1;
+              updateDisplay();
+              if (activeSession.remainingSeconds === 0) {
+                showToast('Temps imparti écoulé ! Tu peux finir les cartes restantes.', 'warning');
+              }
+            }
+          } else {
+            updateDisplay();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      /* =========================================================================
+       * 8. RENDU DES VUES (DASHBOARD, SESSION, PLANNING & STATS)
+       * ========================================================================= */
+      function switchView(viewName) {
+        currentView = viewName;
+        ['dashboard', 'study', 'planning'].forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', v !== viewName);
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.nav === viewName;
+          if (active) {
+            btn.className = btn.className.includes('flex-1')
+              ? 'nav-tab flex-1 py-2 px-2 rounded-xl text-xs font-bold text-center transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm'
+              : 'nav-tab px-3.5 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2 bg-white dark:bg-midnight-800 text-indigo-600 dark:text-indigo-400 shadow-sm';
+          } else {
+            btn.className = btn.className.includes('flex-1')
+              ? 'nav-tab flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5 bg-slate-100 dark:bg-midnight-850 text-slate-600 dark:text-slate-400'
+              : 'nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+          }
+        });
+
+        if (viewName === 'dashboard') renderDashboard();
+        if (viewName === 'study') renderStudyView();
+        if (viewName === 'planning') renderPlanningAndStats();
+      }
+
+      function updateNavDots() {
+        const active = Boolean(activeSession);
+        document.getElementById('nav-active-dot').classList.toggle('hidden', !active);
+        document.getElementById('nav-active-dot-mobile').classList.toggle('hidden', !active);
+      }
+
+      /** Construit le HTML d'une barre segmentée F→A */
+      function buildSegmentedBarHTML(counts, total) {
+        if (total === 0) return '';
+        return LEVEL_INFO.map(info => {
+          const count = counts[info.level];
+          if (count === 0) return '';
+          const pct = (count / total) * 100;
+          return `<div class="${info.bg} h-full transition-all duration-500" style="width:${pct}%" title="Niveau ${info.grade} (${info.label}) : ${count} carte(s)"></div>`;
+        }).join('');
+      }
+
+      /** Rendu de la vue 1 : Dossiers & Maîtrise */
+      function renderDashboard() {
+        const globalMetrics = computeMasteryMetrics(FLASHCARDS);
+
+        // Badge global
+        const gBadge = document.getElementById('global-grade-badge');
+        gBadge.className = `w-20 h-20 rounded-2xl flex flex-col items-center justify-center shrink-0 shadow-lg font-black text-3xl text-white ${globalMetrics.gradeInfo.bg}`;
+        gBadge.innerHTML = `${globalMetrics.gradeInfo.grade}<span class="text-[10px] font-semibold uppercase tracking-wider opacity-90 -mt-1">${globalMetrics.gradeInfo.label}</span>`;
+
+        document.getElementById('global-avg-text').textContent = globalMetrics.avg.toFixed(2);
+        document.getElementById('global-segmented-bar').innerHTML = buildSegmentedBarHTML(globalMetrics.counts, globalMetrics.total);
+
+        const legendHtml = LEVEL_INFO.map(info => {
+          const c = globalMetrics.counts[info.level];
+          return `<span class="inline-flex items-center gap-1 font-semibold ${c > 0 ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-600'}">
+            <span class="w-2.5 h-2.5 rounded-full ${info.bg}"></span>${info.grade}: ${c}
+          </span>`;
+        }).join('');
+        document.getElementById('global-distribution-legend').innerHTML = legendHtml;
+
+        document.getElementById('stat-sessions-count').textContent = String(state.sessionsCompleted);
+        document.getElementById('stat-due-count').textContent = String(getDueCards().length);
+
+        const subtitleEl = document.getElementById('global-grade-subtitle');
+        if (globalMetrics.blockedFromA) {
+          subtitleEl.textContent = 'Moyenne ≥ 4,5 atteinte ! Élimine les cartes F et atteins ≥ 80 % en B/A pour débloquer le A global.';
+        } else {
+          subtitleEl.textContent = `90 flashcards • ${globalMetrics.counts[5]} en A, ${globalMetrics.counts[4]} en B • Validation sur 5 sessions distinctes`;
+        }
+
+        // Grille des 7 dossiers
+        const grid = document.getElementById('folders-grid');
+        grid.innerHTML = '';
+
+        FOLDERS.forEach(folder => {
+          const fCards = FLASHCARDS.filter(c => c.folderId === folder.id);
+          const m = computeMasteryMetrics(fCards);
+
+          const cardEl = document.createElement('div');
+          cardEl.className = 'rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 dark:hover:border-indigo-500/40 shadow-sm p-5 flex flex-col justify-between gap-4 transition-all';
+
+          const miniCounts = LEVEL_INFO.map(info => {
+            const cnt = m.counts[info.level];
+            return `<span class="text-[11px] font-semibold ${cnt > 0 ? info.text : 'text-slate-300 dark:text-slate-700'}">${info.grade}:${cnt}</span>`;
+          }).join('');
+
+          const blockHint = m.blockedFromA
+            ? `<div class="text-[11px] text-amber-600 dark:text-amber-400 font-medium">Moy. ≥ 4,5 mais conditions A non réunies (aucune F + ≥80% B/A)</div>`
+            : '';
+
+          cardEl.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${folder.code}</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${m.total} cartes</span>
+                  </div>
+                  <h4 class="text-base font-bold text-slate-900 dark:text-white leading-snug">${folder.title}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${folder.subtitle}</p>
+                </div>
+
+                <div class="w-14 h-14 rounded-2xl ${m.gradeInfo.bg} text-white flex flex-col items-center justify-center shrink-0 shadow-md">
+                  <span class="text-2xl font-black leading-none">${m.gradeInfo.grade}</span>
+                  <span class="text-[10px] font-semibold opacity-90 mt-0.5">${m.avg.toFixed(1)}/5</span>
+                </div>
+              </div>
+
+              <!-- Mini barre segmentée -->
+              <div class="space-y-1.5">
+                <div class="h-2.5 w-full rounded-full overflow-hidden flex bg-slate-200 dark:bg-midnight-800">
+                  ${buildSegmentedBarHTML(m.counts, m.total)}
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  ${miniCounts}
+                </div>
+                ${blockHint}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+              <button data-action="study-folder" data-folder-id="${folder.id}" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors text-center">
+                Réviser ce dossier
+              </button>
+              <button data-action="study-weak" data-folder-id="${folder.id}" type="button" ${m.weakCount === 0 ? 'disabled' : ''} class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-colors text-center ${
+                m.weakCount > 0
+                  ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
+                  : 'bg-slate-100 dark:bg-midnight-850 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed'
+              }">
+                Faibles F–D (${m.weakCount})
+              </button>
+            </div>
+          `;
+
+          grid.appendChild(cardEl);
+        });
+      }
+
+      /** Formate le texte multi-lignes de réponse en blocs lisibles */
+      function formatAnswerHTML(text) {
+        return text.split('\n').map(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return '';
+          if (trimmed.startsWith('•') || trimmed.startsWith('-')) {
+            const content = escapeHTML(trimmed.replace(/^[•\-]\s*/, ''));
+            return `<div class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-2"></span><span>${highlightKeyLead(content)}</span></div>`;
+          }
+          if (/^\d+\./.test(trimmed)) {
+            const match = trimmed.match(/^(\d+\.)\s*(.*)$/);
+            return `<div class="flex items-start gap-2.5"><span class="font-bold text-indigo-600 dark:text-indigo-400 shrink-0">${escapeHTML(match[1])}</span><span>${highlightKeyLead(escapeHTML(match[2]))}</span></div>`;
+          }
+          return `<p>${highlightKeyLead(escapeHTML(trimmed))}</p>`;
+        }).join('');
+      }
+
+      /** Met en gras le terme avant les deux-points en début de puce pour améliorer la lisibilité */
+      function highlightKeyLead(escapedLine) {
+        const colonIdx = escapedLine.indexOf(' : ');
+        if (colonIdx > 0 && colonIdx < 52) {
+          return `<strong class="text-slate-900 dark:text-white font-semibold">${escapedLine.slice(0, colonIdx)}</strong> : ${escapedLine.slice(colonIdx + 3)}`;
+        }
+        return escapedLine;
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /** Rendu de la vue 2 : Session d'étude */
+      function renderStudyView() {
+        const emptyEl = document.getElementById('study-empty-state');
+        const activeEl = document.getElementById('study-active-container');
+        const summaryEl = document.getElementById('study-summary-container');
+
+        summaryEl.classList.add('hidden');
+
+        if (!activeSession || activeSession.queue.length === 0) {
+          emptyEl.classList.remove('hidden');
+          activeEl.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        activeEl.classList.remove('hidden');
+
+        const cardId = activeSession.queue[0];
+        const card = FLASHCARDS.find(c => c.id === cardId);
+        const folder = FOLDERS.find(f => f.id === card.folderId);
+        const cs = state.cards[cardId];
+        const meta = activeSession.cardMeta[cardId];
+        const info = LEVEL_INFO[cs.level];
+
+        // En-tête de session
+        document.getElementById('session-id-badge').textContent = `Session #${activeSession.sessionId}`;
+        document.getElementById('session-title').textContent = activeSession.title;
+        document.getElementById('session-progress-label').textContent =
+          `Validées : ${activeSession.completedCount} / ${activeSession.initialTotal}`;
+        document.getElementById('session-queue-label').textContent =
+          `File restante : ${activeSession.queue.length} carte${activeSession.queue.length > 1 ? 's' : ''}`;
+
+        const pct = Math.round((activeSession.completedCount / activeSession.initialTotal) * 100);
+        document.getElementById('session-progress-bar').style.width = `${pct}%`;
+
+        // Affichage chrono
+        const timerBox = document.getElementById('session-timer-box');
+        if (activeSession.timerMinutes > 0 || activeSession.mode === 'exam') {
+          timerBox.classList.remove('hidden');
+          timerBox.classList.add('flex');
+        } else {
+          timerBox.classList.add('hidden');
+          timerBox.classList.remove('flex');
+        }
+
+        // Niveau de la carte & points multi-sessions
+        const gradePill = document.getElementById('card-grade-pill');
+        gradePill.className = `inline-flex items-center justify-center w-8 h-8 rounded-xl font-black text-sm text-white shadow-sm ${info.bg}`;
+        gradePill.textContent = info.grade;
+
+        document.getElementById('card-level-label').textContent = `Niveau ${info.grade} (${info.label})`;
+
+        const dotsHtml = [1, 2, 3, 4, 5].map(step => {
+          const filled = cs.level >= step;
+          return `<span class="w-2.5 h-2.5 rounded-full transition-colors ${filled ? info.bg : 'bg-slate-200 dark:bg-midnight-800'}"></span>`;
+        }).join('');
+        document.getElementById('card-level-dots').innerHTML = dotsHtml;
+
+        const distinctCount = cs.distinctSessionIds.length;
+        document.getElementById('card-sessions-info').textContent =
+          `Palier ${cs.level}/5 • Validée sur ${distinctCount} session${distinctCount > 1 ? 's' : ''} distincte${distinctCount > 1 ? 's' : ''}`;
+
+        // Badge d'état de session / réinjection
+        const statusBadge = document.getElementById('card-status-badge');
+        const goodSublabel = document.getElementById('rate-good-sublabel');
+
+        if (meta.failedInSession) {
+          statusBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30';
+          statusBadge.textContent = 'Réinjectée suite à une erreur — revalide-la pour clore la session';
+          goodSublabel.textContent = 'Stabilise la carte (pas de +1 après erreur cette session)';
+        } else if (meta.hardInSession) {
+          statusBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30';
+          statusBadge.textContent = 'Réinjectée (Difficile) — valide-la pour ancrage sans montée de niveau';
+          goodSublabel.textContent = 'Valide l\'ancrage (niveau maintenu cette session)';
+        } else if (cs.lastUpgradedSessionId === activeSession.sessionId) {
+          statusBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30';
+          statusBadge.textContent = 'Déjà montée dans cette session (plafond +1/session)';
+          goodSublabel.textContent = 'Clôture la carte (déjà montée cette session)';
+        } else {
+          statusBadge.className = 'hidden';
+          goodSublabel.textContent = cs.level < 5
+            ? `Passe en ${LEVEL_INFO[cs.level + 1].grade} (+1 niveau • session distincte)`
+            : 'Confirme la maîtrise A';
+        }
+
+        // Contenu Recto
+        document.getElementById('card-folder-tag').textContent = `${folder.code} • ${folder.title}`;
+        document.getElementById('card-id-tag').textContent = `Carte #${card.id} / 90`;
+        document.getElementById('card-question').textContent = card.q;
+        document.getElementById('card-hint-text').textContent = card.hint;
+
+        const hintBox = document.getElementById('card-hint-box');
+        hintBox.classList.toggle('hidden', !activeSession.hintVisible);
+        document.getElementById('btn-hint-label').textContent = activeSession.hintVisible ? 'Masquer l\'indice' : 'Afficher l\'indice';
+
+        // Contenu Verso
+        document.getElementById('card-back-id-tag').textContent = `Carte #${card.id} / 90`;
+        document.getElementById('card-back-question').textContent = card.q;
+        document.getElementById('card-answer').innerHTML = formatAnswerHTML(card.a);
+
+        // Bloc Mnémotechnique
+        const mnemoBox = document.getElementById('card-mnemo-box');
+        if (card.mnemo) {
+          mnemoBox.classList.remove('hidden');
+          document.getElementById('card-mnemo-text').textContent = card.mnemo;
+        } else {
+          mnemoBox.classList.add('hidden');
+        }
+
+        // Bloc Note de Précision Scientifique
+        const noteBox = document.getElementById('card-note-box');
+        if (card.note) {
+          noteBox.classList.remove('hidden');
+          document.getElementById('card-note-text').textContent = card.note;
+        } else {
+          noteBox.classList.add('hidden');
+        }
+
+        // État retourné ou non
+        const inner = document.getElementById('flashcard-inner');
+        inner.classList.toggle('is-flipped', activeSession.isFlipped);
+        document.getElementById('controls-before-flip').classList.toggle('hidden', activeSession.isFlipped);
+        document.getElementById('controls-after-flip').classList.toggle('hidden', !activeSession.isFlipped);
+      }
+
+      /** Rendu de la vue 3 : Planning 10 jours & Statistiques */
+      function renderPlanningAndStats() {
+        const grid = document.getElementById('planning-grid');
+        grid.innerHTML = '';
+
+        let totalTasks = 0;
+        let doneTasks = 0;
+
+        PLANNING_DAYS.forEach(dayObj => {
+          const dayAllDone = dayObj.tasks.every(t => Boolean(state.planningChecks[t.id]));
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-4 sm:p-5 border transition-colors ${
+            dayAllDone
+              ? 'bg-emerald-50/60 dark:bg-emerald-500/5 border-emerald-300 dark:border-emerald-500/30'
+              : 'bg-slate-50/70 dark:bg-midnight-850/70 border-slate-200 dark:border-slate-800'
+          }`;
+
+          const tasksHtml = dayObj.tasks.map((t, idx) => {
+            totalTasks += 1;
+            const checked = Boolean(state.planningChecks[t.id]);
+            if (checked) doneTasks += 1;
+
+            return `
+              <div class="flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-white dark:bg-midnight-900 border border-slate-200/80 dark:border-slate-800">
+                <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                  <input type="checkbox" data-plan-task="${t.id}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 shrink-0 cursor-pointer" />
+                  <span class="text-xs sm:text-sm leading-snug ${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200 font-medium'}">
+                    ${escapeHTML(t.label)}
+                    <span class="inline-block ml-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">(${t.duration})</span>
+                  </span>
+                </label>
+                <button type="button" data-plan-launch="${dayObj.day}|${idx}" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold shrink-0 transition-colors">
+                  ${escapeHTML(t.actionLabel)}
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${dayAllDone ? 'bg-emerald-500 text-white' : 'bg-indigo-600 text-white'}">${dayObj.day}</span>
+                <span class="text-sm font-bold text-slate-900 dark:text-white">${dayObj.theme}</span>
+              </div>
+              <span class="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">${dayObj.totalTime}</span>
+            </div>
+            <div class="space-y-2">
+              ${tasksHtml}
+            </div>
+          `;
+
+          grid.appendChild(card);
+        });
+
+        document.getElementById('planning-progress-text').textContent = `${doneTasks} / ${totalTasks} créneaux complétés`;
+        const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+        document.getElementById('planning-progress-bar').style.width = `${pct}%`;
+
+        // Tableau statistiques par dossier
+        const tbody = document.getElementById('stats-table-body');
+        tbody.innerHTML = '';
+
+        FOLDERS.forEach(folder => {
+          const fCards = FLASHCARDS.filter(c => c.folderId === folder.id);
+          const m = computeMasteryMetrics(fCards);
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 dark:hover:bg-midnight-850/60 transition-colors';
+          tr.innerHTML = `
+            <td class="py-3 pr-4">
+              <div class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">${folder.code} — ${folder.title}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${m.total} cartes</div>
+            </td>
+            <td class="py-3 px-2 text-center">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-black text-xs text-white ${m.gradeInfo.bg}">${m.gradeInfo.grade}</span>
+            </td>
+            <td class="py-3 px-2 text-center font-mono text-xs font-bold text-slate-700 dark:text-slate-300">${m.avg.toFixed(2)}</td>
+            <td class="py-3 px-2 text-center font-mono text-xs font-semibold ${m.counts[0] ? 'text-red-500' : 'text-slate-300 dark:text-slate-700'}">${m.counts[0]}</td>
+            <td class="py-3 px-2 text-center font-mono text-xs font-semibold ${m.counts[1] ? 'text-orange-500' : 'text-slate-300 dark:text-slate-700'}">${m.counts[1]}</td>
+            <td class="py-3 px-2 text-center font-mono text-xs font-semibold ${m.counts[2] ? 'text-amber-500' : 'text-slate-300 dark:text-slate-700'}">${m.counts[2]}</td>
+            <td class="py-3 px-2 text-center font-mono text-xs font-semibold ${m.counts[3] ? 'text-blue-500' : 'text-slate-300 dark:text-slate-700'}">${m.counts[3]}</td>
+            <td class="py-3 px-2 text-center font-mono text-xs font-semibold ${m.counts[4] ? 'text-teal-500' : 'text-slate-300 dark:text-slate-700'}">${m.counts[4]}</td>
+            <td class="py-3 px-2 text-center font-mono text-xs font-semibold ${m.counts[5] ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-700'}">${m.counts[5]}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      /* =========================================================================
+       * 9. MODALE MÉMO MNÉMOTECHNIQUES & PRÉCISIONS SCIENTIFIQUES
+       * ========================================================================= */
+      function populateCheatSheetFilter() {
+        const select = document.getElementById('cheatsheet-folder-filter');
+        select.innerHTML = `<option value="all">Tous les dossiers (${FLASHCARDS.length})</option>`;
+        FOLDERS.forEach(f => {
+          const count = FLASHCARDS.filter(c => c.folderId === f.id).length;
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = `${f.code} — ${f.title} (${count})`;
+          select.appendChild(opt);
+        });
+      }
+
+      function renderCheatSheet() {
+        const query = (document.getElementById('cheatsheet-search').value || '').toLowerCase().trim();
+        const folderFilter = document.getElementById('cheatsheet-folder-filter').value;
+        const container = document.getElementById('cheatsheet-list');
+
+        const filtered = FLASHCARDS.filter(c => {
+          if (folderFilter !== 'all' && c.folderId !== folderFilter) return false;
+          if (!query) return true;
+          const blob = `${c.q} ${c.a} ${c.mnemo || ''} ${c.note || ''}`.toLowerCase();
+          return blob.includes(query);
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="text-center py-10 text-sm text-slate-500 dark:text-slate-400">Aucun résultat pour « ${escapeHTML(query)} ».</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(c => {
+          const f = FOLDERS.find(x => x.id === c.folderId);
+          const lvl = state.cards[c.id].level;
+          const info = LEVEL_INFO[lvl];
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${f.code} • Carte #${c.id}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-black text-white ${info.bg}">${info.grade}</span>
+              </div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(c.q)}</p>
+              ${c.mnemo ? `<p class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 rounded-xl border border-emerald-200/70 dark:border-emerald-500/20"><strong>Mnémotechnique :</strong> ${escapeHTML(c.mnemo)}</p>` : ''}
+              ${c.note ? `<p class="text-xs sm:text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-3 py-2 rounded-xl border border-indigo-200/70 dark:border-indigo-500/20"><strong>Précision scientifique :</strong> ${escapeHTML(c.note)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================================
+       * 10. MODALES, THÈME, TOASTS & EXPORT/IMPORT JSON
+       * ========================================================================= */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function anyModalOpen() {
+        return ['modal-exam', 'modal-reset', 'modal-cheatsheet'].some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const palette = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-red-600 text-white border-red-500',
+          warning: 'bg-amber-500 text-slate-950 border-amber-400',
+          info: 'bg-slate-900 dark:bg-indigo-600 text-white border-slate-700 dark:border-indigo-500'
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-semibold animate-fade-up ${palette[type] || palette.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 2600);
+      }
+
+      function exportJSONFile() {
+        try {
+          const dataStr = JSON.stringify(state, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const dateTag = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `omics1_progression_${dateTag}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Progression exportée en fichier JSON !', 'success');
+        } catch (err) {
+          showToast('Échec de l\'export JSON.', 'error');
+        }
+      }
+
+      function copyJSONToClipboard() {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = JSON.stringify(state, null, 2);
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast('JSON de progression copié dans le presse-papiers !', 'success');
+        } catch (err) {
+          showToast('Impossible de copier automatiquement.', 'error');
+        }
+      }
+
+      function handleImportJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object' || !parsed.cards) {
+              throw new Error('Format JSON non reconnu');
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            loadState();
+            applyTheme();
+            renderDashboard();
+            renderPlanningAndStats();
+            showToast('Progression importée avec succès !', 'success');
+          } catch (err) {
+            showToast('Fichier JSON invalide ou corrompu.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =========================================================================
+       * 11. LANCEMENT D'ACTIONS DU PLANNING
+       * ========================================================================= */
+      function executePlanningAction(action) {
+        if (!action) return;
+        if (action.type === 'folder') {
+          const f = FOLDERS.find(x => x.id === action.folderId);
+          const ids = FLASHCARDS.filter(c => c.folderId === action.folderId).map(c => c.id);
+          startSession({ title: `${f.code} — ${f.title}`, cardIds: ids });
+        } else if (action.type === 'multiFolder') {
+          const ids = FLASHCARDS.filter(c => action.folderIds.includes(c.folderId)).map(c => c.id);
+          startSession({ title: action.title, cardIds: ids, shuffle: true });
+        } else if (action.type === 'weakAll') {
+          const ids = FLASHCARDS.filter(c => state.cards[c.id].level <= action.maxLevel).map(c => c.id);
+          if (ids.length === 0) {
+            showToast('Bravo ! Toutes tes cartes dépassent déjà ce palier.', 'success');
+            return;
+          }
+          startSession({ title: action.title, cardIds: ids, shuffle: true });
+        } else if (action.type === 'cardIds') {
+          startSession({ title: action.title, cardIds: action.ids, shuffle: false });
+        } else if (action.type === 'examPreset') {
+          const ids = shuffleArray(FLASHCARDS.map(c => c.id)).slice(0, action.count);
+          startSession({
+            title: `Simulation d'examen (${action.count} cartes)`,
+            cardIds: ids,
+            mode: 'exam',
+            shuffle: true,
+            timerMinutes: action.minutes
+          });
+        } else if (action.type === 'openCheatSheet') {
+          renderCheatSheet();
+          openModal('modal-cheatsheet');
+        }
+      }
+
+      /* =========================================================================
+       * 12. BRANCHEMENT DES ÉVÉNEMENTS & RACCOURCIS CLAVIER
+       * ========================================================================= */
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.nav));
+        });
+        document.getElementById('btn-home-logo').addEventListener('click', () => switchView('dashboard'));
+
+        // Thème
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          saveState();
+        });
+
+        // Boutons Dashboard
+        document.getElementById('btn-spaced-rep').addEventListener('click', startSpacedRepetitionSession);
+        document.getElementById('btn-open-exam-modal').addEventListener('click', () => openModal('modal-exam'));
+        document.getElementById('btn-open-cheatsheet').addEventListener('click', () => {
+          renderCheatSheet();
+          openModal('modal-cheatsheet');
+        });
+
+        // Délégation clics sur la grille des dossiers
+        document.getElementById('folders-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const folderId = btn.dataset.folderId;
+          const folder = FOLDERS.find(f => f.id === folderId);
+          if (!folder) return;
+
+          if (btn.dataset.action === 'study-folder') {
+            const ids = FLASHCARDS.filter(c => c.folderId === folderId).map(c => c.id);
+            startSession({ title: `${folder.code} — ${folder.title}`, cardIds: ids });
+          } else if (btn.dataset.action === 'study-weak') {
+            const ids = FLASHCARDS.filter(c => c.folderId === folderId && state.cards[c.id].level <= 2).map(c => c.id);
+            startSession({ title: `${folder.code} — Cartes faibles (F–D)`, cardIds: ids });
+          }
+        });
+
+        // Boutons vue Session vide / résumé
+        document.getElementById('btn-empty-spaced').addEventListener('click', startSpacedRepetitionSession);
+        document.getElementById('btn-empty-exam').addEventListener('click', () => openModal('modal-exam'));
+        document.getElementById('btn-empty-dashboard').addEventListener('click', () => switchView('dashboard'));
+
+        document.getElementById('btn-summary-dashboard').addEventListener('click', () => switchView('dashboard'));
+        document.getElementById('btn-summary-new-spaced').addEventListener('click', startSpacedRepetitionSession);
+        document.getElementById('btn-summary-planning').addEventListener('click', () => switchView('planning'));
+
+        // Quitter session
+        document.getElementById('btn-quit-session').addEventListener('click', () => {
+          stopTimer();
+          activeSession = null;
+          updateNavDots();
+          switchView('dashboard');
+          showToast('Session interrompue (les cartes déjà évaluées sont sauvegardées).', 'info');
+        });
+
+        // Interaction Carte 3D (retournement au clic)
+        document.getElementById('flashcard-inner').addEventListener('click', (e) => {
+          if (!activeSession) return;
+          if (e.target.closest('button')) return;
+          // Ne pas retourner si l'utilisateur sélectionne du texte
+          const selection = window.getSelection ? window.getSelection().toString() : '';
+          if (selection && selection.length > 0) return;
+
+          activeSession.isFlipped = !activeSession.isFlipped;
+          renderStudyView();
+        });
+
+        document.getElementById('btn-flip-card').addEventListener('click', () => {
+          if (!activeSession) return;
+          activeSession.isFlipped = true;
+          renderStudyView();
+        });
+
+        document.getElementById('btn-toggle-hint').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!activeSession) return;
+          activeSession.hintVisible = !activeSession.hintVisible;
+          renderStudyView();
+        });
+
+        // Boutons d'évaluation 1 / 2 / 3
+        document.getElementById('btn-rate-again').addEventListener('click', () => rateCurrentCard('again'));
+        document.getElementById('btn-rate-hard').addEventListener('click', () => rateCurrentCard('hard'));
+        document.getElementById('btn-rate-good').addEventListener('click', () => rateCurrentCard('good'));
+
+        // Planning : cases à cocher & boutons de lancement
+        document.getElementById('planning-grid').addEventListener('change', (e) => {
+          const cb = e.target.closest('input[data-plan-task]');
+          if (!cb) return;
+          state.planningChecks[cb.dataset.planTask] = cb.checked;
+          saveState();
+          renderPlanningAndStats();
+        });
+
+        document.getElementById('planning-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-plan-launch]');
+          if (!btn) return;
+          const [dayLabel, idxStr] = btn.dataset.planLaunch.split('|');
+          const dayObj = PLANNING_DAYS.find(d => d.day === dayLabel);
+          const task = dayObj && dayObj.tasks[parseInt(idxStr, 10)];
+          if (task) executePlanningAction(task.action);
+        });
+
+        // Export / Import / Reset
+        document.getElementById('btn-export-json').addEventListener('click', exportJSONFile);
+        document.getElementById('btn-copy-json').addEventListener('click', copyJSONToClipboard);
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleImportJSON(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        document.getElementById('btn-open-reset-modal').addEventListener('click', () => openModal('modal-reset'));
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          stopTimer();
+          activeSession = null;
+          const currentTheme = state.theme;
+          state = createDefaultState();
+          state.theme = currentTheme;
+          saveState();
+          updateNavDots();
+          closeModal('modal-reset');
+          renderDashboard();
+          renderPlanningAndStats();
+          showToast('Progression entièrement réinitialisée.', 'info');
+        });
+
+        // Modale Examen : sélection options
+        document.querySelectorAll('.exam-count-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            examModalConfig.count = parseInt(btn.dataset.examCount, 10);
+            document.querySelectorAll('.exam-count-btn').forEach(b => {
+              const sel = b === btn;
+              b.className = sel
+                ? 'exam-count-btn py-2 rounded-xl text-sm font-bold border border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                : 'exam-count-btn py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700';
+            });
+          });
+        });
+
+        document.querySelectorAll('.exam-timer-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            examModalConfig.minutes = parseInt(btn.dataset.examTimer, 10);
+            document.querySelectorAll('.exam-timer-btn').forEach(b => {
+              const sel = b === btn;
+              b.className = sel
+                ? 'exam-timer-btn py-2 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'exam-timer-btn py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700';
+            });
+          });
+        });
+
+        document.getElementById('btn-start-exam-confirm').addEventListener('click', () => {
+          const prioritizeWeak = document.getElementById('exam-prioritize-weak').checked;
+          let pool = FLASHCARDS.slice();
+          if (prioritizeWeak) {
+            const weak = shuffleArray(pool.filter(c => state.cards[c.id].level <= 3));
+            const strong = shuffleArray(pool.filter(c => state.cards[c.id].level > 3));
+            pool = weak.concat(strong);
+          } else {
+            pool = shuffleArray(pool);
+          }
+
+          const selectedIds = pool.slice(0, examModalConfig.count).map(c => c.id);
+          closeModal('modal-exam');
+          startSession({
+            title: `Mode Examen (${selectedIds.length} cartes${examModalConfig.minutes ? ` • ${examModalConfig.minutes} min` : ''})`,
+            cardIds: selectedIds,
+            mode: 'exam',
+            shuffle: true,
+            timerMinutes: examModalConfig.minutes
+          });
+        });
+
+        // Filtres Mémo Mnémotechniques
+        document.getElementById('cheatsheet-search').addEventListener('input', renderCheatSheet);
+        document.getElementById('cheatsheet-folder-filter').addEventListener('change', renderCheatSheet);
+
+        // Fermeture modales (boutons + clic fond)
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        ['modal-exam', 'modal-reset', 'modal-cheatsheet'].forEach(id => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        // Raccourcis clavier (Session d'étude)
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            ['modal-exam', 'modal-reset', 'modal-cheatsheet'].forEach(closeModal);
+            return;
+          }
+
+          if (anyModalOpen()) return;
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+          if (currentView !== 'study' || !activeSession || activeSession.queue.length === 0) return;
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            activeSession.isFlipped = !activeSession.isFlipped;
+            renderStudyView();
+          } else if (e.key === 'h' || e.key === 'H') {
+            e.preventDefault();
+            activeSession.hintVisible = !activeSession.hintVisible;
+            renderStudyView();
+          } else if (activeSession.isFlipped) {
+            if (e.key === '1') {
+              e.preventDefault();
+              rateCurrentCard('again');
+            } else if (e.key === '2') {
+              e.preventDefault();
+              rateCurrentCard('hard');
+            } else if (e.key === '3') {
+              e.preventDefault();
+              rateCurrentCard('good');
+            }
+          }
+        });
+      }
+
+      /* =========================================================================
+       * 13. INITIALISATION AU CHARGEMENT
+       * ========================================================================= */
+      function init() {
+        loadState();
+        applyTheme();
+        populateCheatSheetFilter();
+        bindEvents();
+        updateNavDots();
+        switchView('dashboard');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
